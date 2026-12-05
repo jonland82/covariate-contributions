@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs}
+\usepackage{xcolor,listings}
+\usepackage[font=small,labelfont=bf]{caption}
+\definecolor{codeink}{HTML}{243247}
+\definecolor{codeblue}{HTML}{215A8A}
+\definecolor{codecomment}{HTML}{476C65}
+\definecolor{codepaper}{HTML}{F5F7FA}
+\definecolor{codeborder}{HTML}{D8E0E8}
+\definecolor{codelinenumber}{HTML}{8190A2}
+\lstdefinestyle{researchcode}{
+  basicstyle=\ttfamily\fontsize{9}{10}\selectfont\color{codeink},
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codecomment},
+  morekeywords={for,in,if,otherwise,skip,record,generate,choose,sort,add,plot},
+  morecomment=[l]{\#},
+  mathescape=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\ttfamily\scriptsize\color{codelinenumber},
+  numbersep=9pt,
+  numberblanklines=false,
+  xleftmargin=19pt,
+  frame=single,
+  rulecolor=\color{codeborder},
+  backgroundcolor=\color{codepaper},
+  framesep=6pt,
+  framerule=0.4pt,
+  aboveskip=5pt,
+  belowskip=5pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4
+}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newcommand{\results}{experiments/random_subset_support/results/note_assets/}
+\title{Minimum Support under Random Candidate Selection}
+\author{J. R. Landers}
+\date{December 5, 2026}
+\begin{document}
+\begin{center}
+{\Large Minimum Support under Random Candidate Selection\par}
+\vspace{5pt}
+{J. R. Landers\par}
+\vspace{3pt}
+{\small December 5, 2026\par}
+\end{center}
+\begin{abstract}
+We examine exact sparse reproduction of a fixed target after randomly restricting the available candidate values. For independent uniform candidates, a Monte Carlo experiment separates the probability of sufficient subset capacity from the minimum support conditional on that capacity. Across 1.6 million subset trials, feasibility increases rapidly with subset size, while conditional mean support first rises and then approaches its universal lower bound. The initial rise reflects conditioning on feasibility, rather than a failure of optimal selection.
+\end{abstract}
+
+\section{Formalism and context}
+An original list contains $N$ candidate values $0\le x_i\le B$ and weights $w_i\in[0,1]$, producing $y=\sum_{i=1}^Nw_ix_i$. A trial retains a random set of indices $S\subseteq\{1,\ldots,N\}$ with $|S|=k$. The values $x_i$ remain fixed; new weights $v_i\in[0,1]$ may be assigned. The capacity criterion~\cite{landers} states
+\begin{equation}\label{eq:capacity}
+\exists\,(v_i)_{i\in S}\in[0,1]^S:\quad
+\sum_{i\in S}v_ix_i=y
+\quad\Longleftrightarrow\quad
+\sum_{i\in S}x_i\ge y.
+\end{equation}
+For a feasible selection, sort $x^S_{(1)}\ge\cdots\ge x^S_{(k)}$ and form $A_c^S=\sum_{j=1}^cx^S_{(j)}$, with $A_0^S=0$. Then
+\begin{equation}\label{eq:minimum}
+c^\star(S)=\min\{c\in\{0,\ldots,k\}:A_c^S\ge y\},
+\qquad c^\star(S)\ge\lceil y/B\rceil.
+\end{equation}
+Thus $N$ is the original list size, $k$ the sampled subset size, and $c^\star$ the minimum number actually needed from that subset. Infeasible selections have no finite reproduction and are excluded from the conditional support distributions. Feasibility is reported separately.
+
+\section{Experimental design and reported quantities}
+Set $B=1$, $y=2.4$, and $N\in\mathcal N:=\{20,50,100,200\}$. For each $N$, generate 100 independent lists with $x_i\overset{\mathrm{iid}}\sim\mathrm{Uniform}(0,1)$. If $\sum_ix_i<y$, record the list as infeasible; otherwise set $w_i=y/\sum_jx_j$ for every $i$. This ensures $0\le w_i\le1$ and $\sum_iw_ix_i=y$. All 400 original lists in this run were feasible.
+
+Within each original list, for every $k=1,\ldots,20$, draw 200 independent uniform $k$-subsets, without replacement within each draw. This gives 20,000 subset trials per $(N,k)$ and 1,600,000 overall. Let $F_{N,k}$ count feasible trials and $H_{N,k,r}$ count trials with $c^\star=r$. Report
+\begin{equation}\label{eq:statistics}
+\widehat q_{N,k}=\frac{F_{N,k}}{20{,}000},\qquad
+\widehat p_{N,k}(r)=\frac{H_{N,k,r}}{F_{N,k}},\qquad
+\overline p_k(r)=\frac14\sum_{N\in\mathcal N}\widehat p_{N,k}(r).
+\end{equation}
+The latter two quantities are undefined when their feasible-trial denominators vanish. Averaging distributions weights each $N$ equally; it does not combine all feasible trials. Random seed: \texttt{20261205}.
+
+\newpage
+\section{Pseudocode}
+\begin{lstlisting}[style=researchcode]
+B <- 1; y <- 2.4
+
+# Iterate N: the number of x_i values in the original sum.
+for N in {20, 50, 100, 200}:
+
+    # Generate 100 different original lists of N values.
+    for repetition in {1, ..., 100}:
+        generate $x_1,\ldots,x_N$ independently from Uniform(0, B)
+        if sum of all $x_i$ < y: record infeasible list; skip repetition
+        set every original weight $w_i \gets y/\sum_j x_j$
+
+        # Now the original weighted sum equals y.
+        # Iterate k: how many values we select from this list.
+        for k in {1, ..., 20}:
+
+            # Repeat the random selection 200 times.
+            for trial in {1, ..., 200}:
+                choose k distinct entries from $x_1,\ldots,x_N$; call them S
+
+                # Keep the original x_i values unchanged.
+                if sum of the selected values < y:
+                    record failure for (N, k)
+                otherwise:
+                    sort those values from largest to smallest
+                    add them until the running sum reaches y
+                    record success and $c^\star(S)$ = number added, for (N, k)
+
+                    # New weights v_i can trim the last term to reach y exactly.
+# Use the records from all repetitions and trials.
+for each (N, k):
+    success rate <- successes / total trials
+    distribution of $c^\star$ <- fraction of successes with each $c^\star$ value
+    mean $c^\star$ <- average $c^\star$ among successes
+
+# Generate per-N charts: distribution, mean, and success rate against k.
+# Combine results across the four values of N.
+for k in {1, ..., 20}:
+    equally average the four per-N distributions of $c^\star$
+    equally average the four per-N means of $c^\star$
+
+# Generate the average-distribution chart and average-mean curve.
+# At k = 1 or 2: success rate = 0; distribution and mean are undefined.
+\end{lstlisting}
+
+\section{Numerical results}
+\begingroup\small
+\begin{center}
+\captionof{table}{Equal-weight summaries across $N$. Support means and probabilities condition on success.}\label{tab:results}
+\vspace{4pt}
+\input{experiments/random_subset_support/results/note_assets/note_table.tex}
+\end{center}
+\endgroup
+
+\newpage
+\section*{Support distributions}
+\begin{center}
+\includegraphics[width=\linewidth]{experiments/random_subset_support/results/note_assets/note_distributions_by_N.pdf}
+\captionof{figure}{For each original list size $N$, each column is the empirical distribution of $c^\star$ among feasible subsets of size $k$. Darker cells indicate higher probability. Gray columns at $k=1,2$ have no feasible trials; they do not represent $c^\star=0$.}\label{fig:byN}
+\vspace{12pt}
+\includegraphics[width=\linewidth]{experiments/random_subset_support/results/note_assets/note_average_distribution.pdf}
+\captionof{figure}{Left: the equally weighted average distribution $\overline p_k$. Right: conditional mean support for each $N$ and their equally weighted mean. The dashed horizontal line is the universal lower bound of three. Low conditional support at $k=3$ accompanies low feasibility, rather than easy reproduction.}\label{fig:average}
+\end{center}
+
+\newpage
+\begin{center}
+\includegraphics[width=0.94\linewidth]{experiments/random_subset_support/results/note_assets/note_feasibility.pdf}
+\captionof{figure}{Fraction of sampled subsets with capacity at least $2.4$. The dashed benchmark is $\Pr(\sum_{j=1}^kU_j\ge2.4)$ for independent $U_j\sim\mathrm{Uniform}(0,1)$, evaluated from the uniform-sum distribution. Empirical rates condition on original-list feasibility; the benchmark does not.}\label{fig:feasibility}
+\end{center}
+
+\section{Brief discussion}
+\paragraph{Capacity and conditional support answer different questions.}
+At $k=3$, only about $3.67\%$ of selections succeed, and each necessarily has $c^\star=3$. Larger subsets admit less favorable combinations, initially increasing the conditional mean. Later, access to larger candidates concentrates support near three. Feasibility reaches $97.56\%$ at $k=8$ and $99.88\%$ at $k=10$. Adding candidates to a particular feasible set cannot increase its minimum support; the initial rise here instead compares different random sets under different success conditions.
+
+\paragraph{Why the curves overlap across $N$.}
+Before conditioning on original-list feasibility, a random $k$-subset of independent uniform candidates has the same joint value distribution for every $N\ge k$. This baseline therefore predicts no population effect of $N$ at fixed $k,y$. Differences between curves reflect finite-list and sampling variation. Conditioning on original-list feasibility can also change the population law, although no lists were discarded in this run.
+
+\paragraph{Scope and reproducibility.}
+Trials share values within each original list; at $N=k=20$, all 200 trials select the same full list. Uncertainty estimates must account for this dependence; none are reported. These results concern one distribution, one target, and scalar reproduction, rather than general model predictions.
+
+Code and saved data are in \texttt{experiments/random\_subset\_support/}. Its README gives reproduction commands. From the repository root, run \texttt{python scripts/build\_papers.py} to compile the papers, including this note.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{landers} J. R. Landers. \emph{Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums}. December 5, 2026. See also \emph{Understanding and Computing the Minimum Support $c^\star$}, accompanying note.
+\end{thebibliography}
+\end{document}

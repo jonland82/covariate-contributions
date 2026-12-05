@@ -19,3 +19,7 @@
 *~
 .DS_Store
 Thumbs.db
+
+# Python build intermediates.
+__pycache__/
+*.py[cod]
