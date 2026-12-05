@@ -3,40 +3,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,graphicx,booktabs}
-\usepackage{xcolor,listings}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
 \usepackage[font=small,labelfont=bf]{caption}
-\definecolor{codeink}{HTML}{243247}
-\definecolor{codeblue}{HTML}{215A8A}
-\definecolor{codecomment}{HTML}{476C65}
-\definecolor{codepaper}{HTML}{F5F7FA}
-\definecolor{codeborder}{HTML}{D8E0E8}
-\definecolor{codelinenumber}{HTML}{8190A2}
-\lstdefinestyle{researchcode}{
-  basicstyle=\ttfamily\fontsize{9}{10}\selectfont\color{codeink},
-  keywordstyle=\color{codeblue}\bfseries,
-  commentstyle=\color{codecomment},
-  morekeywords={for,in,if,otherwise,skip,record,generate,choose,sort,add,plot},
-  morecomment=[l]{\#},
-  mathescape=true,
-  columns=fullflexible,
-  keepspaces=true,
-  showstringspaces=false,
-  numbers=left,
-  numberstyle=\ttfamily\scriptsize\color{codelinenumber},
-  numbersep=9pt,
-  numberblanklines=false,
-  xleftmargin=19pt,
-  frame=single,
-  rulecolor=\color{codeborder},
-  backgroundcolor=\color{codepaper},
-  framesep=6pt,
-  framerule=0.4pt,
-  aboveskip=5pt,
-  belowskip=5pt,
-  breaklines=true,
-  breakatwhitespace=true,
-  tabsize=4
-}
+\algrenewcommand\alglinenumber[1]{\normalfont\footnotesize #1:}
+\makeatletter
+\algnewcommand{\BlockComment}[1]{\Statex\vspace{6pt}\hspace*{\ALG@thistlm}\textit{\# #1}}
+\algnewcommand{\NextComment}[1]{\Statex\hspace*{\ALG@thistlm}\textit{\# #1}}
+\makeatother
 \setlength{\emergencystretch}{1.5em}
 \raggedbottom
 \newcommand{\results}{experiments/random_subset_support/results/note_assets/}
@@ -83,50 +57,56 @@ The latter two quantities are undefined when their feasible-trial denominators v
 
 \newpage
 \section{Pseudocode}
-\begin{lstlisting}[style=researchcode]
-B <- 1; y <- 2.4
-
-# Iterate N: the number of x_i values in the original sum.
-for N in {20, 50, 100, 200}:
-
-    # Generate 100 different original lists of N values.
-    for repetition in {1, ..., 100}:
-        generate $x_1,\ldots,x_N$ independently from Uniform(0, B)
-        if sum of all $x_i$ < y: record infeasible list; skip repetition
-        set every original weight $w_i \gets y/\sum_j x_j$
-
-        # Now the original weighted sum equals y.
-        # Iterate k: how many values we select from this list.
-        for k in {1, ..., 20}:
-
-            # Repeat the random selection 200 times.
-            for trial in {1, ..., 200}:
-                choose k distinct entries from $x_1,\ldots,x_N$; call them S
-
-                # Keep the original x_i values unchanged.
-                if sum of the selected values < y:
-                    record failure for (N, k)
-                otherwise:
-                    sort those values from largest to smallest
-                    add them until the running sum reaches y
-                    record success and $c^\star(S)$ = number added, for (N, k)
-
-                    # New weights v_i can trim the last term to reach y exactly.
-# Use the records from all repetitions and trials.
-for each (N, k):
-    success rate <- successes / total trials
-    distribution of $c^\star$ <- fraction of successes with each $c^\star$ value
-    mean $c^\star$ <- average $c^\star$ among successes
-
-# Generate per-N charts: distribution, mean, and success rate against k.
-# Combine results across the four values of N.
-for k in {1, ..., 20}:
-    equally average the four per-N distributions of $c^\star$
-    equally average the four per-N means of $c^\star$
-
-# Generate the average-distribution chart and average-mean curve.
-# At k = 1 or 2: success rate = 0; distribution and mean are undefined.
-\end{lstlisting}
+\begingroup\setlength{\intextsep}{5pt}
+\begin{algorithm}[H]
+\caption{Random selection and minimum-support estimation}
+\label{alg:experiment}
+\fontsize{9.5}{10.5}\selectfont
+\begin{algorithmic}[1]
+\State $B\gets1$; $y\gets2.4$
+\BlockComment{Iterate $N$: the number of $x_i$ values in the original sum.}
+\For{$N\in\{20,50,100,200\}$}
+    \BlockComment{Generate 100 different original lists of $N$ values.}
+    \For{repetition $=1,\ldots,100$}
+        \State Generate $x_1,\ldots,x_N$ independently from $\mathrm{Uniform}(0,B)$
+        \State \textbf{if} $\sum_i x_i<y$: record infeasible list; skip repetition
+        \State Set every original weight $w_i\gets y/\sum_jx_j$
+        \BlockComment{Now the original weighted sum equals $y$.}
+        \NextComment{Iterate $k$: how many values we select from this list.}
+        \For{$k=1,\ldots,20$}
+            \BlockComment{Repeat the random selection 200 times.}
+            \For{trial $=1,\ldots,200$}
+                \State Randomly choose $k$ distinct entries from $x_1,\ldots,x_N$; call them $S$
+                \BlockComment{Keep the original $x_i$ values unchanged.}
+                \If{the sum of the selected values $<y$}
+                    \State Record failure for $(N,k)$
+                \Else
+                    \State Sort those values from largest to smallest
+                    \State Add them until the running sum reaches $y$
+                    \State Record success and $c^\star(S)=$ number added, for $(N,k)$
+                    \BlockComment{New weights $v_i$ can trim the last term to reach $y$ exactly.}
+                \EndIf
+            \EndFor
+        \EndFor
+    \EndFor
+\EndFor
+\NextComment{Use the records from all repetitions and trials.}
+\For{each $(N,k)$}
+    \State Success rate $\gets$ successes / total trials
+    \State Distribution of $c^\star\gets$ fraction of successes with each $c^\star$ value
+    \State Mean $c^\star\gets$ average $c^\star$ among successes
+\EndFor
+\BlockComment{Generate per-$N$ charts: distribution, mean, and success rate against $k$.}
+\NextComment{Combine results across the four values of $N$.}
+\For{$k=1,\ldots,20$}
+    \State Equally average the four per-$N$ distributions of $c^\star$
+    \State Equally average the four per-$N$ means of $c^\star$
+\EndFor
+\BlockComment{Generate the average-distribution chart and average-mean curve.}
+\NextComment{At $k=1,2$: success rate $=0$; conditional distribution and mean are undefined.}
+\end{algorithmic}
+\end{algorithm}
+\endgroup
 
 \section{Numerical results}
 \begingroup\small
