@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact Sparse Reproduction of\ Bounded Nonnegative Weighted Sums}
+\author{J. R. Landers}
+\date{December 5, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a convergent infinite weighted sum, we ask how many of its original values are needed to reproduce the same output when their weights may be reassigned within $[0,1]$. A finite subset suffices exactly when its unweighted sum reaches the target. This elementary capacity criterion yields a sharp universal lower bound, an optimal selection algorithm for finite candidate pools, and a precise distinction between finite and necessarily infinite representations. We also describe how the minimum count changes when the available values are scaled.
+\end{abstract}
+
+\section{Problem and exact capacity criterion}
+Let $(x_i)_{i\ge1}$ be fixed real values and $(w_i)_{i\ge1}$ their original weights, with
+\begin{equation}
+0\le x_i\le B,\qquad 0\le w_i\le1,\qquad
+ y=\sum_{i=1}^{\infty}w_ix_i<\infty,\quad B>0.
+\end{equation}
+The target $y\ge0$ is the output of this original sum. We seek a finite subset $S\subset\mathbb N$ and new weights $v_i\in[0,1]$ satisfying
+\begin{equation}
+\sum_{i\in S}v_ix_i=y.
+\end{equation}
+The values $x_i$ are retained; only selection and weights may change. No distributional assumption is needed. In particular, an ordinary nondegenerate Gaussian distribution would be incompatible with the bound $x_i\in[0,B]$.
+
+\begin{theorem}[Exact reproduction]
+A finite subset $S$ can reproduce $y$ with weights in $[0,1]$ if and only if
+\begin{equation}\label{eq:capacity}
+\sum_{i\in S}x_i\ge y.
+\end{equation}
+Moreover, the reproduction can be chosen with at most one weight strictly between zero and one.
+\end{theorem}
+\begin{proof}
+Necessity follows from $\sum_{i\in S}v_ix_i\le\sum_{i\in S}x_i$. If $y=0$, take all weights zero. Otherwise, list the subset as $i_1,\ldots,i_m$ and let $r$ be the first index with $\sum_{j=1}^{r}x_{i_j}\ge y$. Set
+\begin{equation}\label{eq:fill}
+v_{i_j}=\begin{cases}
+1,&j<r,\\[2pt]
+\displaystyle\frac{y-\sum_{\ell<r}x_{i_\ell}}{x_{i_r}},&j=r,\\[7pt]
+0,&j>r.
+\end{cases}
+\end{equation}
+Minimality of $r$ ensures $x_{i_r}>0$ and $0<v_{i_r}\le1$. The weighted sum is exactly $y$.
+\end{proof}
+
+Thus a subset needs sufficient total \emph{capacity}, rather than an unweighted sum already equal to $y$. Continuous weights absorb any overshoot in the final term.
+
+\section{Minimum support and the role of the bound}
+Let $c^\star$ be the smallest number of nonzero contributions in an exact reproduction. Set $c^\star=\infty$ if no finite reproduction exists. The theorem gives
+\begin{equation}\label{eq:minimum}
+c^\star=\min_{S\subset\mathbb N,\ S\text{ finite}}
+\left\{|S|:\sum_{i\in S}x_i\ge y\right\},
+\end{equation}
+where the minimum of an empty feasible family is understood as infinity. For $y=0$, the empty subset gives $c^\star=0$.
+
+\begin{corollary}[Sharp universal lower bound]
+Every exact reproduction using $c$ nonzero terms satisfies
+\begin{equation}
+y\le cB,\qquad\text{hence}\qquad
+\boxed{c^\star\ge\left\lceil y/B\right\rceil.}
+\end{equation}
+If at least $\lceil y/B\rceil$ available values equal $B$, equality holds.
+\end{corollary}
+\begin{proof}
+Each term satisfies $0\le v_ix_i\le B$, so summing $c$ terms gives the inequality. When enough values equal $B$, construction \eqref{eq:fill} attains the bound.
+\end{proof}
+
+The upper bound $B$ alone cannot determine the exact minimum. For example, with $B=1$ and $y=2.4$, the values $0.9,0.8,0.8$ yield
+\[
+2.4=1(0.9)+1(0.8)+0.875(0.8),
+\]
+so three terms are both necessary and sufficient. If all available values are $0.6$, four terms are required instead.
+
+\begin{proposition}[Finite versus infinite reproduction]
+Write $X=\sum_{i\ge1}x_i\in[0,\infty]$. The original solution implies $y\le X$. If $y<X$, a finite reproduction exists. If $y=X<\infty$, every positive value must receive weight one in any exact reproduction; consequently, a finite reproduction exists exactly when only finitely many values are positive.
+\end{proposition}
+\begin{proof}
+When $y<X$, a finite partial sum exceeds $y$, and Theorem 1 applies. When $y=X<\infty$, any exact weights satisfy
+\[
+0=X-y=\sum_{i\ge1}(1-v_i)x_i.
+\]
+Every summand is nonnegative, so $v_i=1$ whenever $x_i>0$.
+\end{proof}
+
+For instance, $x_i=B2^{-i}$ and $w_i=1$ give $y=B$, yet every positive term is necessary. Here $c^\star=\infty$ despite $\lceil y/B\rceil=1$. A small universal lower bound need not imply a small attainable representation.
+
+\section{Optimal finite selection and varying capacity}
+For a finite candidate pool $x_1,\ldots,x_N$, sort the values as
+\[
+x_{(1)}\ge x_{(2)}\ge\cdots\ge x_{(N)},\qquad
+A_c=\sum_{j=1}^{c}x_{(j)},\quad A_0=0.
+\]
+If $A_N<y$, reproduction from this pool is impossible. Otherwise,
+\begin{equation}
+\boxed{c^\star=\min\{c\in\{0,\ldots,N\}:A_c\ge y\}.}
+\end{equation}
+Choose these largest values and apply \eqref{eq:fill}. This algorithm is optimal because no subset of $c$ candidates has total capacity greater than $A_c$. Sorting and scanning take $O(N\log N)$ time. For an infinite sequence, a finite witness exists when $y<X$, but this finite-pool algorithm does not itself provide a general procedure for finding the globally smallest subset of an arbitrarily specified infinite input.
+
+Merely changing the declared bound $B$ while retaining the same values does not alter $c^\star$. To study a genuine dependence on $B$, specify a family of available values. For example, let
+\begin{equation}
+x_i(B)=Bz_i,\qquad 0\le z_i\le1,
+\end{equation}
+with fixed $z_i$ and fixed target $y>0$. Then
+\begin{equation}
+c^\star(B)=\min_{S\text{ finite}}
+\left\{|S|:B\sum_{i\in S}z_i\ge y\right\}.
+\end{equation}
+The minimum is nonincreasing in $B$. For a finite pool, let $Z_c$ denote the sum of its $c$ largest $z_i$. Count changes occur at the positive thresholds $B=y/Z_c$, so the exact dependence is a staircase, not a smooth curve.
+
+In the special case with enough $z_i=1$, $c^\star(B)=\lceil y/B\rceil$. Dropping integer rounding gives the continuous approximation $\widetilde c(B)=y/B$. Along a differentiable positive scale $B(t)$,
+\begin{equation}
+\frac{d\widetilde c}{dt}=-\frac{y}{B(t)^2}\frac{dB}{dt}.
+\end{equation}
+This derivative concerns the approximation; the exact count is constant between thresholds and jumps when a threshold is crossed.
+
+\paragraph{Conclusion.}
+Exact sparse reproduction is governed by subset capacity: the selected original values must sum to at least the original output. Adjustable weights then give equality with at most one fractional weight. The bound $B$ supplies a sharp necessary count, while the actual values determine attainability and the true minimum.
+\end{document}

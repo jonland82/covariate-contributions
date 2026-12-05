@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}[proposition]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Inf}{\operatorname{Inf}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title{Scalar Capacity and Feature Pruning\\[3pt]
+\large A connection through influence in low-degree Boolean functions}
+\author{J. R. Landers}
+\date{December 5, 2026}
+\begin{document}
+\begin{center}
+{\Large Scalar Capacity and Feature Pruning\par}
+\vspace{4pt}
+{\normalsize A connection through influence in low-degree Boolean functions\par}
+\vspace{5pt}
+{\normalsize J. R. Landers\par}
+\vspace{4pt}
+{\small December 5, 2026\par}
+\end{center}
+\begin{abstract}
+Influence connects scalar capacity to feature pruning through a nonnegative additive budget. For a degree-$d$ Boolean function under uniform independent inputs, retaining the $k$ most influential variables gives squared reconstruction error at most $d$ times the optimal choice of $k$ variables, with unrestricted reconstruction from retained inputs. We derive this guarantee and connect exact preservation to the sharp relevant-variable bound of Barthe, Ivanisvili, Malliaris, and Xie.
+\end{abstract}
+
+\section{The two preservation problems}
+Landers~\cite{landers} studies fixed values $0\le x_i\le B$ and a target $y=\sum_i w_ix_i$, with $0\le w_i\le1$. For a finite subset $S$, the capacity criterion is
+\begin{equation}\label{eq:capacity}
+\exists\,(v_i)_{i\in S}\in[0,1]^S:\quad
+\sum_{i\in S}v_ix_i=y
+\quad\Longleftrightarrow\quad
+\sum_{i\in S}x_i\ge y.
+\end{equation}
+Necessity follows from $v_i\le1$. For sufficiency, accumulate terms at weight one until reaching $y$, then reduce the last weight to fill the gap. For a finite pool, sorting the $x_i$ therefore gives the minimum support, with at most one fractional weight.
+
+Barthe, Ivanisvili, Malliaris, and Xie~\cite{barthe} consider a Boolean function
+$f:\{-1,1\}^n\to\{-1,1\}$. Throughout this note, inputs have the \emph{uniform product distribution}. Write its Walsh expansion as
+\begin{equation}\label{eq:fourier}
+f(x)=\sum_{T\subseteq[n]}\widehat f(T)\chi_T(x),
+\qquad \chi_T(x)=\prod_{j\in T}x_j,
+\qquad \sum_T\widehat f(T)^2=1.
+\end{equation}
+The degree is $\max\{|T|:\widehat f(T)\ne0\}$. An input $j$ is relevant precisely when some nonzero term contains $j$. Let $\mathcal R(f)$ be this set and $R(f)=|\mathcal R(f)|$.
+Their Theorem~1 states that, for integers $d\ge1$,
+\begin{equation}\label{eq:sharp}
+R_d:=\max_{\deg(f)\le d}R(f)=3\cdot2^{d-1}-2.
+\end{equation}
+An exact predictor depending only on inputs in $J$ can equal $f$ on the whole cube if and only if $\mathcal R(f)\subseteq J$. Thus exact input pruning requires all $R(f)$ relevant inputs, even if the retained predictor may be completely rebuilt. The sharp theorem bounds how many inputs can be indispensable; the scalar criterion instead permits exchanging contributions while preserving one aggregate.
+
+\section{Influence supplies a nonnegative budget}
+Use the derivative and influence convention of~\cite{barthe}:
+\begin{equation}
+D_jf=\frac{f(x_{j\leftarrow1})-f(x_{j\leftarrow-1})}{2},
+\qquad I_j:=\Inf_j(f)=\E(D_jf)^2
+=\sum_{T\ni j}\widehat f(T)^2.
+\end{equation}
+Because $f$ is Boolean, $D_jf\in\{-1,0,1\}$, so $I_j$ is the probability that flipping input $j$ changes the output. Summing the nonnegative contributions gives
+\begin{equation}\label{eq:influencebudget}
+I(f):=\sum_j I_j=\sum_T |T|\widehat f(T)^2\le d
+\qquad(\deg(f)\le d).
+\end{equation}
+This is an additive budget of bounded nonnegative contributions. The scalar upper bound $x_i\le B$ yields a lower bound on the required count. An influence lower bound instead yields an upper bound on the relevant count.
+
+For $j\in\mathcal R(f)$, define $d_j=\max\{|T|:j\in T,\widehat f(T)\ne0\}$. The nonzero polynomial $D_jf$ has degree $d_j-1$. The support bound in Lemma~2 of~\cite{barthe} gives
+\begin{equation}\label{eq:floor}
+I_j=\Prb(D_jf\ne0)\ge2^{1-d_j}\ge2^{1-d}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:classical}
+R(f)2^{1-d}\le I(f)\le d,
+\qquad R(f)\le d\,2^{d-1}.
+\end{equation}
+This budget argument does not recover the sharp bound~\eqref{eq:sharp} in general, which uses additional Boolean and Fourier structure.
+
+\paragraph{Why preserving the budget is insufficient.}
+Applying~\eqref{eq:capacity} with $x_j=I_j$ and $y=\sum_jI_j$ saturates capacity, making every positive term necessary. Taking $x_j=1$ and original weights $I_j$ instead compresses the scalar budget to $\lceil I(f)\rceil$ terms, but preserves only $I(f)$. For example, $x_1x_2$ and $x_1x_3$ both have degree two and total influence two, but disagree on half the cube.
+
+\section{An exact bridge to approximate feature pruning}
+Fix a set $J$ of retained input coordinates. Permit an arbitrary real-valued predictor $g(x_J)$, rather than merely deleting terms from the original formula. The best predictor for squared error is the conditional mean
+\begin{equation}
+h_J(x_J):=\E[f(X)\mid X_J=x_J]
+=\sum_{T\subseteq J}\widehat f(T)\chi_T(x).
+\end{equation}
+Orthogonality gives an exact pruning objective:
+\begin{equation}\label{eq:projection}
+\delta(J):=\min_g\E(f-g(X_J))^2
+=\E(f-h_J)^2
+=\sum_{T\not\subseteq J}\widehat f(T)^2.
+\end{equation}
+Thus one must retain enough coordinates to preserve the Fourier energy of complete interaction terms. This is a nonnegative subset-selection problem, but the contribution of an interaction $T$ is retained only when \emph{all} of its inputs are retained. It is not the independent capacity sum in~\eqref{eq:capacity}.
+
+\begin{proposition}[Influence relaxation of the pruning objective]\label{prop:sandwich}
+Let $\deg(f)\le d$, $d\ge1$, and put $M(J)=\sum_{j\notin J}I_j$. Then
+\begin{equation}\label{eq:sandwich}
+\boxed{\delta(J)\le M(J)\le d\,\delta(J).}
+\end{equation}
+In particular, $M(J)\le\varepsilon$ is sufficient for squared error at most $\varepsilon$, whereas $M(J)\le d\varepsilon$ is necessary.
+\end{proposition}
+\begin{proof}
+Interchanging finite sums gives
+\[
+M(J)=\sum_T|T\setminus J|\widehat f(T)^2.
+\]
+For each term counted in~\eqref{eq:projection}, $1\le|T\setminus J|\le d$. The other terms contribute zero to both expressions.
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{corollary}[A guarantee for ranking inputs by influence]
+Under the hypotheses of Proposition~\ref{prop:sandwich}, let $0\le k\le n$. Let $J_{\rm top}$ contain $k$ inputs of largest influence, and let $J_*$ minimize $\delta(J)$ over sets of size $k$. Then
+\begin{equation}\label{eq:greedy}
+\boxed{\delta(J_{\rm top})\le d\,\delta(J_*).}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Sorting influences minimizes $M(J)$ for fixed $|J|=k$. Apply Proposition~\ref{prop:sandwich}:
+\[
+\delta(J_{\rm top})\le M(J_{\rm top})
+\le M(J_*)\le d\,\delta(J_*).
+\]
+\end{proof}
+\end{minipage}
+
+Sorting solves the additive relaxation and gives a factor-$d$ guarantee for squared reconstruction error. This uses true influences under the uniform distribution and optimal reconstruction as $h_J$; it does not guarantee the same error from simply zeroing coefficients of a trained model.
+
+\section{Classification error and exact preservation}
+For Boolean predictors, define
+\[
+e(J)=\min_{g:\{-1,1\}^J\to\{-1,1\}}
+\Prb\{f(X)\ne g(X_J)\}.
+\]
+The optimum chooses the more probable label conditionally on $X_J$, so
+\begin{equation}\label{eq:classification}
+e(J)=\frac12\E(1-|h_J|),\qquad
+\delta(J)=\E(1-h_J^2),\qquad
+\frac{\delta(J)}4\le e(J)\le\frac{\delta(J)}2.
+\end{equation}
+Here $1\le1+|h_J|\le2$ proves the inequalities. Equations~\eqref{eq:sandwich} and~\eqref{eq:floor} therefore give, if $m=|\mathcal R(f)\setminus J|$ relevant inputs are omitted,
+\begin{equation}\label{eq:count-error}
+e(J)\ge\frac{M(J)}{4d}
+\ge\frac{m}{d\,2^{d+1}}.
+\end{equation}
+There is a stronger obstruction for any individual omitted relevant input $j$:
+\begin{equation}\label{eq:one-error}
+\boxed{e(J)\ge\tfrac12 I_j\ge2^{-d_j}\ge2^{-d}.}
+\end{equation}
+Indeed, pair inputs differing only at $j$. Whenever $f$ changes across such a pair, a predictor that ignores $j$ must be wrong on at least one endpoint. The fraction of changing pairs is $I_j$.
+
+Thus an error tolerance strictly below $2^{-d}$ permits no deletion of a relevant input under these assumptions. In particular, $c_0(f)=R(f)\le R_d$, where $c_\varepsilon(f)=\min\{|J|:e(J)\le\varepsilon\}$. For positive tolerances,~\eqref{eq:count-error} also gives
+$c_\varepsilon(f)\ge\max\{0,R(f)-d\,2^{d+1}\varepsilon\}$.
+The estimate concerns uniform-distribution prediction error, not arbitrary data distributions or generalization from a finite sample.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{landers} J. R. Landers.
+\emph{Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums}.
+December 5, 2026. Manuscript.
+\bibitem{barthe} Franck Barthe, Paata Ivanisvili, Andreas Malliaris, and Xinyuan Xie.
+\emph{The maximal number of relevant variables of a Boolean function}.
+2026. Manuscript, 12 pp.
+Theorem~1 and definitions, p.~1; Lemma~2, p.~2.
+\end{thebibliography}
+\end{document}

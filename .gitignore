@@ -1,0 +1,21 @@
+# LaTeX build intermediates (finished PDFs are tracked).
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+*.bbl
+*.blg
+
+# Editor and operating system files.
+*.swp
+*~
+.DS_Store
+Thumbs.db
