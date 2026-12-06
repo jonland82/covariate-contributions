@@ -21,7 +21,7 @@
 {\small December 6, 2026\par}
 \end{center}
 \begin{abstract}
-We study the fewest bounded nonnegative candidate values needed to reproduce a fixed target using weights in $[0,1]$. For each candidate count $N=1,\ldots,20$, we generate 100 independent uniform lists. These 2,000 lists separate the probability of sufficient total capacity from minimum support conditional on that capacity. Feasibility rises rapidly with $N$, while conditional mean support initially rises and then trends toward its universal lower bound. The initial rise reflects conditioning on feasibility. Each repetition generates a fresh list; there is no separate original pool or random-subset stage.
+We study the fewest bounded nonnegative candidate values needed to reproduce a fixed target using weights in $[0,1]$. For each candidate count $N=1,\ldots,50$, we generate 1,000 independent uniform lists. These 50,000 lists separate the probability of sufficient total capacity from minimum support conditional on that capacity. Feasibility rises rapidly with $N$, while conditional mean support initially rises and then trends toward its universal lower bound. The initial rise reflects conditioning on feasibility. Each repetition generates a fresh list; there is no separate original pool or random-subset stage.
 \end{abstract}
 
 \section{Constraint, feasibility, and minimum support}
@@ -45,11 +45,11 @@ c^\star=\min\{c\in\{1,\ldots,N\}:A_c\ge y\},
 The lower bound depends only on $y$ and $B$; the realized $c^\star$ also depends on the candidate values. To realize this minimum support, assign weight one to the first $c^\star-1$ values, weight $(y-A_{c^\star-1})/x_{(c^\star)}$ to the next, and zero to the rest. No smaller support can work because even its largest possible sum falls short of $y$. Infeasible lists have no finite reproduction and are excluded from conditional support distributions.
 
 \section{Experimental design}
-Set $B=1$, $y=2.4$, and $N=1,\ldots,20$. For each $N$, independently generate $R=100$ fresh lists with $x_i\overset{\mathrm{iid}}\sim\mathrm{Uniform}(0,1)$. Check capacity and calculate $c^\star$ for every feasible list. There are no initially assigned weights, discarded parent pools, subset-size parameter, or averages across distinct candidate counts. Random seed: \texttt{20261205}.
+Set $B=1$, $y=2.4$, and $N=1,\ldots,50$. For each $N$, independently generate $R=1{,}000$ fresh lists with $x_i\overset{\mathrm{iid}}\sim\mathrm{Uniform}(0,1)$. Check capacity and calculate $c^\star$ for every feasible list. There are no initially assigned weights, discarded parent pools, subset-size parameter, or averages across distinct candidate counts. Random seed: \texttt{20261205}.
 
 Let $f_N$ be the number of feasible lists and $h_{N,r}$ the number with $c^\star=r$. Report
 \begin{equation}\label{eq:statistics}
-\widehat q_N=\frac{f_N}{100},\qquad
+\widehat q_N=\frac{f_N}{R},\qquad
 \widehat p_N(r)=\frac{h_{N,r}}{f_N},\qquad
 \widehat m_N=\sum_{r=1}^N r\widehat p_N(r).
 \end{equation}
@@ -60,8 +60,8 @@ The last two quantities are undefined when $f_N=0$. All generated lists contribu
 \begin{algorithm}[H]
 \caption{Independent candidate lists and minimum support}
 \begin{algorithmic}[1]
-\State $B\gets1$; $y\gets2.4$; $R\gets100$
-\For{$N=1,\ldots,20$}
+\State $B\gets1$; $y\gets2.4$; $R\gets1{,}000$
+\For{$N=1,\ldots,50$}
     \For{repetition $=1,\ldots,R$}
         \State Generate a fresh list $x_1,\ldots,x_N$ independently from $\mathrm{Uniform}(0,B)$
         \If{$\sum_{i=1}^N x_i<y$}
@@ -80,13 +80,13 @@ The last two quantities are undefined when $f_N=0$. All generated lists contribu
 \end{algorithm}
 
 \begin{center}
-\captionof{table}{Recorded independent-list experiment. Means and support probabilities condition on $F_N$. Every row uses 100 fresh lists.}\label{tab:results}
+\captionof{table}{Recorded independent-list experiment. Means and support probabilities condition on $F_N$. Every row uses 1,000 fresh lists.}\label{tab:results}
 \vspace{4pt}
 \small
 \input{experiments/random_subset_support/results/note_assets/note_table.tex}
 \end{center}
 
-With $B=1$ and $y=2.4$, the lower bound is three. At $N=1,2$, feasibility is impossible. At $N=3$, only three of the 100 lists succeed, and every success necessarily has $c^\star=3$. The observed conditional mean reaches $3.952$ at $N=6$, then broadly declines with small sampling fluctuations. At $N=8$, 99 of 100 lists are feasible. All 100 lists at $N=20$ have $c^\star=3$; this finite observation does not imply that the population mean is exactly three.
+With $B=1$ and $y=2.4$, the lower bound is three. At $N=1,2$, feasibility is impossible. At $N=3$, 33 of 1,000 lists succeed, each with $c^\star=3$. The observed conditional mean peaks at $3.878$ at $N=7$ and then broadly declines. The exact population calculation peaks at $N=6$ (mean $3.8798984$); finite sampling can change the observed peak. At $N=8$, 978 lists are feasible. At $N=20$, 95.2\% have $c^\star=3$ and the mean is $3.048$; at $N=50$, all 1,000 lists have $c^\star=3$. The latter observation does not establish population certainty.
 
 \paragraph{Why conditional mean support initially rises.}
 At $N=3$, feasibility admits only unusually large values. Increasing $N$ allows lists with smaller individual values to become feasible, sometimes requiring four or more positive weights. These newly feasible lists can raise the conditional mean. For larger $N$, access to several large values becomes more likely, and support concentrates near three. Adding candidates to a particular feasible list can never increase its minimum support; the conditional curve compares different lists, conditioned on different feasibility events.
@@ -98,11 +98,11 @@ At $N=3$, feasibility admits only unusually large values. Increasing $N$ allows 
 \captionof{figure}{Left: empirical distribution of minimum support conditional on feasibility. Gray columns at $N=1,2$ are undefined, not zero-support outcomes. Right: conditional mean support; the dashed line is the lower bound of three.}\label{fig:support}
 \vspace{8pt}
 \includegraphics[width=\linewidth]{experiments/random_subset_support/results/note_assets/note_feasibility_by_N.pdf}
-\captionof{figure}{Empirical feasibility from 100 independent lists per $N$, compared with the exact probability that $N$ independent uniform values sum to at least $2.4$. A recorded rate of 100\% does not imply certain population feasibility.}\label{fig:feasibility}
+\captionof{figure}{Left: empirical feasibility from 1,000 independent lists per $N$, compared with the exact uniform-sum probability. Right: the fraction of feasible lists needing exactly three values. Observed 100\% rates do not imply population certainty.}\label{fig:feasibility}
 \end{center}
 
 \paragraph{Limits and reproducibility.}
-The 100 lists per $N$ are independent. Conditional support estimates can nevertheless be noisy when few lists succeed, especially at $N=3$. The plots are descriptive Monte Carlo summaries without confidence intervals or significance claims, and concern one scalar target and one candidate distribution. Code and saved outcomes are in \texttt{experiments/random\_subset\_support/}; the historical directory name is retained. Its README gives commands for the simulation, asset generation, optional exact-theory comparison, and PDF build.
+The 1,000 lists per $N$ are independent. Conditional support estimates can nevertheless be noisy when few lists succeed, especially at $N=3$. The plots are descriptive Monte Carlo summaries without confidence intervals or significance claims, and concern one scalar target and one candidate distribution. Code and saved outcomes are in \texttt{experiments/random\_subset\_support/}; the historical directory name is retained. Its README gives commands for the simulation, asset generation, optional exact-theory comparison, and PDF build.
 
 \begin{thebibliography}{9}
 \small\raggedright

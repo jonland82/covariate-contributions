@@ -1,54 +1,47 @@
-# Covariate Contributions
+﻿# Covariate Contributions
 
-Research by **J. R. Landers** on exact sparse reproduction of bounded nonnegative weighted sums, minimum support under random selection, and connections to Boolean feature pruning.
+Exact sparse reproduction of bounded nonnegative weighted sums: capacity, minimum support, and the behavior of independent random candidates.
 
-## Manuscripts
+**[Explore the analysis and papers](https://jonland82.github.io/covariate-contributions/)**
 
-| Paper | Source | PDF | Pages |
-| --- | --- | --- | --- |
-| Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | [LaTeX](papers/exact_sparsification.tex) | [PDF](papers/exact_sparsification.pdf) | 3 |
-| Understanding and Computing the Minimum Support c* | [LaTeX](papers/c_star_companion_note.tex) | [PDF](papers/c_star_companion_note.pdf) | 3 |
-| Scalar Capacity and Feature Pruning | [LaTeX](papers/feature_pruning_bridge.tex) | [PDF](papers/feature_pruning_bridge.pdf) | 3 |
-| Minimum Support for Independent Random Candidates | [LaTeX](papers/random_subset_support_note.tex) | [PDF](papers/random_subset_support_note.pdf) | 3 |
+The site presents three papers, MathJax equations, and interactive charts comparing a 50,000-list experiment with exact population probabilities.
 
-The main paper establishes the capacity criterion and optimal finite selection. The companion explains the calculation with a worked example. The feature-pruning note connects scalar selection to Fourier influence. The experiment note contains formalism, commented pseudocode, results, figures, and discussion.
+## Featured papers
 
-## Repository layout
+| Paper | Summary | Read |
+| --- | --- | --- |
+| Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | Establishes the capacity criterion, sharp lower bound, and optimal finite selection rule. | [PDF](papers/exact_sparsification.pdf) / [LaTeX](papers/exact_sparsification.tex) |
+| Understanding and Computing the Minimum Support c* | Explains the derivation and sorting algorithm with a worked example. | [PDF](papers/c_star_companion_note.pdf) / [LaTeX](papers/c_star_companion_note.tex) |
+| Minimum Support for Independent Random Candidates | Studies feasibility and conditional support as the number of independent candidates grows. | [PDF](papers/random_subset_support_note.pdf) / [LaTeX](papers/random_subset_support_note.tex) |
 
-```text
-papers/                              Manuscript sources and finished PDFs
-references/                          External reference material
-experiments/
-  random_subset_support/
-    README.md                        Experiment design and interpretation
-    requirements.txt                 Recorded Python dependency versions
-    random_subset_support.py         Simulation and full-size plots
-    write_experiment_note_assets.py  Compact figures and table for the note
-    results/
-      data/                          CSV summaries, settings, raw outcomes
-      figures/                       Full-size PNG plots and combined PDF
-      note_assets/                   Vector figures and generated LaTeX table
-scripts/
-  build_papers.py                    Build all papers, or selected papers
+For nonnegative candidates and weights in `[0, 1]`, a selected set can reproduce target `y` exactly if and only if its unweighted sum is at least `y`. Minimum support `c*` is the fewest largest values whose sum reaches that threshold, and is at least `ceil(y/B)` when each value is bounded by `B`.
+
+## Experiment and findings
+
+The recorded run uses `B = 1`, `y = 2.4`, and `N = 1, ..., 50`, with 1,000 fresh independent uniform lists per candidate count: **50,000 lists**, seed `20261205`. There is no separate subset-sampling stage.
+
+- At `N = 3`, only 33 lists succeed; each needs all three values.
+- At `N = 8`, 978 of 1,000 lists succeed.
+- At `N = 20`, 95.2% of feasible lists need only three values; conditional mean support is 3.048.
+- At `N = 50`, all 1,000 recorded lists need three values. This finite observation does not establish a population guarantee.
+
+The conditional mean initially rises and then approaches three. Conditioning explains the initial rise: small feasible lists require unusually large values, whereas larger lists can succeed using more smaller values. The empirical mean peaks at `N = 7`; the exact population mean peaks at `N = 6`. Sampling noise can change the observed peak.
+
+[Support distribution and mean](experiments/random_subset_support/results/figures/support_by_N.png) · [Feasibility and support-three probability](experiments/random_subset_support/results/figures/feasibility_by_N.png) · [All figures](experiments/random_subset_support/results/figures/experiment_plots.pdf)
+
+[Numerical results](experiments/random_subset_support/results/data/summary.csv) · [Full distributions](experiments/random_subset_support/results/data/distributions.csv) · [Exact probabilities](experiments/random_subset_support/results/data/exact_support_theory.csv) · [Design and limitations](experiments/random_subset_support/README.md)
+
+## View the site locally
+
+Open [index.html](index.html) directly, or serve the repository:
+
+```sh
+python -m http.server 8000
 ```
 
-LaTeX intermediates and Python caches are ignored. Finished PDFs and recorded experimental results are versioned. The default branch is **`master`**.
+Then visit `http://localhost:8000/`. No frontend build or package installation is required. The chart data is embedded in the page. The masthead font is bundled locally under its included SIL Open Font License; MathJax loads from a CDN and requires an internet connection.
 
-## Experiment and plots
-
-In the experiment, `N` is the number of independently generated candidate values, and `c*` is the fewest needed to reproduce a fixed target using weights in `[0, 1]`. There is one candidate-count parameter and no separate subset-sampling stage.
-
-The recorded run uses `B = 1`, target `y = 2.4`, and `N = 1, ..., 20`. It generates 100 fresh independent lists for each `N`: **2,000 lists**, with seed `20261205`.
-
-- [Support distribution and conditional mean](experiments/random_subset_support/results/figures/support_by_N.png)
-- [Feasibility rates](experiments/random_subset_support/results/figures/feasibility_by_N.png)
-- [All plots as a PDF](experiments/random_subset_support/results/figures/experiment_plots.pdf)
-- [Numerical summary](experiments/random_subset_support/results/data/summary.csv) and [full distributions](experiments/random_subset_support/results/data/distributions.csv)
-- [Experiment instructions and limitations](experiments/random_subset_support/README.md)
-
-At `N = 8`, 99 of 100 lists are feasible. At `N = 20`, all 100 lists have `c* = 3`, the lower bound. The conditional mean initially rises and then trends downward with sampling fluctuations. Conditional support distributions exclude infeasible lists, so they must be interpreted alongside feasibility rates; only three lists succeed at `N = 3`.
-
-## Reproduce the experiment
+## Reproduce the analysis
 
 Use Python 3.10 or later. From the repository root:
 
@@ -56,26 +49,30 @@ Use Python 3.10 or later. From the repository root:
 python -m pip install -r experiments/random_subset_support/requirements.txt
 python experiments/random_subset_support/random_subset_support.py
 python experiments/random_subset_support/write_experiment_note_assets.py
+python experiments/random_subset_support/exact_support_theory.py
 ```
 
-The first script regenerates data and full-size plots. The second reads the saved outcomes and creates the compact figures and numerical table used in the experiment note.
+The simulation writes the lists, outcomes, CSV summaries, and full-size figures. The asset script reads saved outcomes and creates the paper's figures and table. The exact-theory script computes population probabilities and compares them with the saved simulation. The website embeds the recorded data; refresh that embedded data when changing the simulation settings or results.
 
-## Build the papers
+## Build the featured papers
 
-Install a LaTeX distribution providing `pdflatex`. From the repository root:
+Install a LaTeX distribution providing `pdflatex`, then run:
 
 ```sh
-python scripts/build_papers.py
+python scripts/build_papers.py exact_sparsification c_star_companion_note random_subset_support_note
 ```
 
-The helper compiles each paper twice to resolve references, writes PDFs and ignored intermediates to `papers/`, and stops if compilation fails. It uses the recorded experiment-note assets already in the repository; rerunning the simulation is optional.
+The helper compiles each paper twice to resolve cross-references. Finished PDFs and recorded results are versioned; LaTeX intermediates and Python caches are ignored.
 
-To rebuild only the experiment note:
+## GitHub Pages
+
+Pushes to `master` run [.github/workflows/pages.yml](.github/workflows/pages.yml), which prepares and publishes the site to GitHub Pages. The workflow can also be run manually from Actions.
+
+[scripts/prepare_site.py](scripts/prepare_site.py) copies the landing page, its linked files, and local font assets into `_site/`. The deployment contains only the featured papers and linked analysis assets, rather than the entire repository. Preview that exact output with:
 
 ```sh
-python scripts/build_papers.py random_subset_support_note
+python scripts/prepare_site.py
+python -m http.server 8000 --directory _site
 ```
 
-## Reference material
-
-[The maximal number of relevant variables of a Boolean function](references/maximal-relevant-variables.pdf), by **Franck Barthe, Paata Ivanisvili, Andreas Malliaris, and Xinyuan Xie**, is included as reference material. It is a separate work by those authors.
+GitHub Pages uses **GitHub Actions** as its publishing source. The repository homepage points to the live site.

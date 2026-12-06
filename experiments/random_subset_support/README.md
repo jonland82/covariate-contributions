@@ -18,11 +18,11 @@ The exact-theory script is optional for the paper build. The simulation uses see
 
 ## Notation and design
 
-- `N = 1, ..., 20` is the number of available candidate values.
-- For each `N`, generate 100 independent fresh lists, with each `x_i` independently uniform on `[0, B]`, where `B = 1`. This gives 2,000 lists.
+- `N = 1, ..., 50` is the number of available candidate values.
+- For each `N`, generate 1,000 independent fresh lists, with each `x_i` independently uniform on `[0, B]`, where `B = 1`. This gives 50,000 lists.
 - Fix target `y = 2.4`. A list is feasible exactly when `sum(x) >= y`: weights in `[0, 1]` can then reproduce `y` exactly.
 - `c*` is the fewest positive weights needed. Sort a feasible list descending and find the first prefix sum reaching `y`. Set preceding weights to one, trim the last weight, and set remaining weights to zero. The simulation verifies minimality and exact reproduction numerically.
-- Feasibility uses all 100 lists per `N`. Support distributions and means use only the feasible lists at that `N`; they are undefined when none succeed.
+- Feasibility uses all 1,000 lists per `N`. Support distributions and means use only the feasible lists at that `N`; they are undefined when none succeed.
 
 There is no separate parent pool, subset-size `k`, initially assigned weight vector, repeated subset sampling, or average across candidate counts. A random set of distinct entries from an iid pool has the same joint value distribution as a fresh iid list of that size, before conditioning on the pool. Direct list generation therefore addresses the population question with one candidate-count parameter.
 
@@ -33,23 +33,24 @@ Paths are relative to this experiment directory.
 | File | Contents |
 | --- | --- |
 | [results/figures/support_by_N.png](results/figures/support_by_N.png) | Conditional support heatmap and mean versus candidate count |
-| [results/figures/feasibility_by_N.png](results/figures/feasibility_by_N.png) | Feasibility rates and exact uniform-sum probability |
-| [results/figures/experiment_plots.pdf](results/figures/experiment_plots.pdf) | Both figures as a vector PDF |
+| [results/figures/feasibility_by_N.png](results/figures/feasibility_by_N.png) | Feasibility and conditional probability of support three |
+| [results/figures/probability_support_three_by_N.png](results/figures/probability_support_three_by_N.png) | Standalone plot of the conditional probability of support three |
+| [results/figures/experiment_plots.pdf](results/figures/experiment_plots.pdf) | All three figures as a vector PDF |
 | [results/data/summary.csv](results/data/summary.csv) | List counts, feasibility rates, and conditional mean support |
 | [results/data/distributions.csv](results/data/distributions.csv) | Conditional probabilities; empty fields are undefined |
 | [results/data/simulation_data.npz](results/data/simulation_data.npz) | All candidate lists and outcomes |
 | [results/data/parameters.json](results/data/parameters.json) | Settings and aggregation convention |
 | [results/note_assets/](results/note_assets/) | Compact vector figures and generated LaTeX table |
 
-In the raw archive, `outcomes` has axes `(N, repetition)` and shape `(20, 100)`. Zero denotes an infeasible list, and positive integers denote `c*`. `N_values` records the candidate-count axis. Arrays `x_N1`, ..., `x_N20` store the actual lists, each with shape `(100, N)`.
+In the raw archive, `outcomes` has axes `(N, repetition)` and shape `(50, 1000)`. Zero denotes an infeasible list, and positive integers denote `c*`. `N_values` records the candidate-count axis. Arrays `x_N1`, ..., `x_N50` store the actual lists, each with shape `(1000, N)`.
 
 ## Interpretation and limits
 
-The lower bound is `ceil(y/B) = 3`. Counts one and two cannot succeed; their conditional distributions are undefined. At `N = 3`, 3 of 100 lists succeed and each has `c* = 3`. The observed conditional mean peaks at approximately 3.952 at `N = 6`, then broadly declines with sampling fluctuations. At `N = 8`, 99 of 100 lists succeed. All 100 lists at `N = 20` have `c* = 3`; this does not establish that the population mean equals three.
+The lower bound is `ceil(y/B) = 3`. Counts one and two cannot succeed; their conditional distributions are undefined. At `N = 3`, 33 of 1,000 lists succeed and each has `c* = 3`. The observed conditional mean peaks at approximately 3.878 at `N = 7`, then broadly declines with sampling fluctuations. This differs from the exact population maximum at `N = 6` because the empirical estimates contain sampling noise. At `N = 8`, 978 lists succeed. At `N = 20`, 95.2% have `c* = 3` and the conditional mean is 3.048. At `N = 50`, all 1,000 lists have `c* = 3`; this does not establish that the population mean equals three.
 
 Conditioning explains the initial rise: small feasible lists must contain unusually large values, while larger lists can succeed using more smaller values. Adding candidates to any particular feasible list cannot increase its minimum support.
 
-Lists are independent across repetitions and candidate counts. With only 100 repetitions, estimates are noisy, particularly when feasibility is rare. These are descriptive summaries without confidence intervals or significance claims. Empirical feasibility of 100% does not imply population certainty.
+Lists are independent across repetitions and candidate counts. Even with 1,000 repetitions, estimates contain sampling noise, particularly when feasibility is rare. These are descriptive summaries without confidence intervals or significance claims. Empirical feasibility of 100% does not imply population certainty.
 
 ## Exact population calculation
 

@@ -57,7 +57,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from random_subset_support import DATA, FIGURES, N_VALUES, summarize
+from random_subset_support import DATA, FIGURES, N_VALUES, REPETITIONS, summarize
 
 
 THETA = Fraction(12, 5)
@@ -132,29 +132,29 @@ def main():
 
     raw = np.load(DATA / "simulation_data.npz")
     _, _, rates, means, _ = summarize(raw["outcomes"])
-    theory = np.array([row[:4] for row in rows])
+    theory = np.array([row[:4] for row in rows if row[0] <= max(N_VALUES)])
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
                          "axes.spines.top": False, "axes.spines.right": False})
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.9), layout="constrained")
     axes[0].plot(N_VALUES, means, color="#1c4e80", marker="o", markersize=3,
-                 linewidth=1.2, label="Simulation: 100 lists per N")
+                 linewidth=1.2, label=f"Simulation: {REPETITIONS:,} lists per N")
     axes[1].plot(N_VALUES, rates, color="#1c4e80", marker="o", markersize=3,
                  linewidth=1.2)
-    axes[0].plot(theory[:18, 0], theory[:18, 2], color="#111827", linewidth=2.4,
+    axes[0].plot(theory[:, 0], theory[:, 2], color="#111827", linewidth=2.4,
                  marker="o", markersize=3, label="Exact iid population")
     axes[0].axhline(3, color="#7c8795", linestyle="--", linewidth=1)
     axes[0].annotate("Global maximum: N=6", xy=(6, float(conditional_mean(6))),
                      xytext=(9, 3.82), arrowprops={"arrowstyle": "-", "color": "#111827"})
     axes[0].set(xlabel="Candidate count N", ylabel="Mean c* given feasibility",
-                title="The hump follows from exact probabilities", xlim=(3, 20))
+                title="The hump follows from exact probabilities", xlim=(3, max(N_VALUES)))
     axes[0].legend(frameon=False, fontsize=8, loc="lower left", ncol=2)
-    axes[1].plot([1, 2, *theory[:18, 0]], [0, 0, *theory[:18, 1]], color="#111827", linewidth=2.4)
+    axes[1].plot([1, 2, *theory[:, 0]], [0, 0, *theory[:, 1]], color="#111827", linewidth=2.4)
     axes[1].set(xlabel="Candidate count N", ylabel="Feasibility probability",
-                title="Feasibility: theory and simulation", xlim=(1, 20), ylim=(-.02, 1.02))
+                title="Feasibility: theory and simulation", xlim=(1, max(N_VALUES)), ylim=(-.02, 1.02))
     for ax in axes:
         ax.grid(axis="y", alpha=.2)
     fig.supxlabel("Uniform(0,1) candidates; y=2.4. Fresh independent lists at every N.\n"
-                  "Support means condition on list feasibility; only 3 of 100 lists succeed at N=3.", fontsize=9)
+                  f"Support means condition on list feasibility; {int((raw['outcomes'][2]>0).sum())} of {REPETITIONS:,} lists succeed at N=3.", fontsize=9)
     fig.savefig(FIGURES / "exact_support_theory_comparison.png", dpi=180)
     fig.savefig(FIGURES / "exact_support_theory_comparison.pdf")
     plt.close(fig)

@@ -17,8 +17,8 @@ NOTE_ASSETS = OUTPUT / 'note_assets'
 SEED = 20261205
 B = 1.0
 Y = 2.4
-N_VALUES = np.arange(1, 21)
-REPETITIONS = 100
+N_VALUES = np.arange(1, 51)
+REPETITIONS = 1000
 
 
 def simulate():
@@ -78,32 +78,45 @@ def make_figures(probabilities, rates, means, counts, compact=False):
     fig, axes = plt.subplots(1, 2, figsize=(width, width * .39), layout='constrained')
     im = axes[0].imshow(np.ma.masked_invalid(probabilities[:, 3:support_max + 1].T),
                         origin='lower', aspect='auto', interpolation='nearest',
-                        extent=(.5, 20.5, 2.5, support_max + .5), cmap=cmap, vmin=0, vmax=1)
+                        extent=(N_VALUES[0] - .5, N_VALUES[-1] + .5, 2.5, support_max + .5), cmap=cmap, vmin=0, vmax=1)
     axes[0].set(title='Support distribution given feasibility',
                 xlabel='Candidate count N', ylabel='Minimum support c*')
     axes[0].set_yticks(range(3, support_max + 1))
     fig.colorbar(im, ax=axes[0], shrink=.8, ticks=[0, .5, 1])
     axes[1].plot(N_VALUES, means, color='#1c4e80', marker='o', markersize=3,
-                 label='100 repetitions per N')
+                 label=f'{REPETITIONS:,} repetitions per N')
     axes[1].axhline(math.ceil(Y / B), color='#687385', linestyle='--',
                     linewidth=1, label='Lower bound = 3')
     axes[1].set(title='Conditional mean support', xlabel='Candidate count N',
-                ylabel='Mean c*', xlim=(3, 20))
+                ylabel='Mean c*', xlim=(3, N_VALUES[-1]))
     axes[1].legend(frameon=False, fontsize=7 if compact else 9)
     axes[1].grid(axis='y', alpha=.2)
     yield 'support_by_N', fig
-    fig, ax = plt.subplots(figsize=(width, width * .38), layout='constrained')
-    ax.plot(N_VALUES, rates, color='#1c4e80', marker='o', markersize=3,
-            label='100 independent lists per N')
+    fig, axes = plt.subplots(1, 2, figsize=(width, width * .38), layout='constrained')
+    ax = axes[0]
+    ax.plot(N_VALUES, rates, color='#1c4e80', marker='o', markersize=2,
+            label=f'{REPETITIONS:,} lists per N')
     ax.plot(N_VALUES, [exact_feasibility(int(n)) for n in N_VALUES], '--',
-            color='#111827', label='Exact uniform-sum probability')
-    ax.set(xlabel='Candidate count N', ylabel='Feasible fraction',
-           xlim=(1, 20), ylim=(-.025, 1.025))
-    ax.set_xticks([1, 3, 5, 8, 10, 15, 20])
+            color='#111827', label='Exact probability')
+    ax.set(title='Feasibility', xlabel='Candidate count N', ylabel='Feasible fraction',
+           xlim=(1, N_VALUES[-1]), ylim=(-.025, 1.025))
+    ax.legend(frameon=False, loc='lower right', fontsize=7 if compact else 9)
+    axes[1].plot(N_VALUES, probabilities[:, 3], color='#1c4e80', marker='o', markersize=2)
+    axes[1].set(title='Three candidates suffice, given feasibility', xlabel='Candidate count N',
+                ylabel=r'$\Pr(c^\star=3\mid F_N)$', xlim=(3, N_VALUES[-1]), ylim=(-.025, 1.025))
+    for ax in axes:
+        ax.set_yticks([0, .25, .5, .75, 1], ['0%', '25%', '50%', '75%', '100%'])
+        ax.grid(axis='y', alpha=.2)
+    yield 'feasibility_by_N', fig
+
+    fig, ax = plt.subplots(figsize=(width, width * .5), layout='constrained')
+    ax.plot(N_VALUES, probabilities[:, 3], color='#1c4e80', marker='o', markersize=3)
+    ax.set(title='Probability that three candidates suffice, given feasibility',
+           xlabel='Candidate count N', ylabel=r'$\Pr(c^\star=3\mid F_N)$',
+           xlim=(3, N_VALUES[-1]), ylim=(-.025, 1.025))
     ax.set_yticks([0, .25, .5, .75, 1], ['0%', '25%', '50%', '75%', '100%'])
     ax.grid(axis='y', alpha=.2)
-    ax.legend(frameon=False, loc='lower right')
-    yield 'feasibility_by_N', fig
+    yield 'probability_support_three_by_N', fig
 
 
 def main():

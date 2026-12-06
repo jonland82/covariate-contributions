@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="description" content="Research by J. R. Landers on exact sparse reproduction, minimum support, and independent random candidates. Papers, equations, and a reproducible 50,000-list experiment.">
+  <title>Covariate Contributions &mdash; Research by J. R. Landers</title>
+  <script>
+    window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]},
+      options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}};
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js"></script>
+  <style>
+    @font-face {
+      font-family:'Libre Caslon Text';
+      src:url('assets/fonts/LibreCaslonText-Bold.ttf') format('truetype');
+      font-style:normal;
+      font-weight:700;
+      font-display:swap;
+    }
+    :root { --paper:#faf8f3; --ink:#292923; --muted:#666359; --rule:#c7c2b7; --accent:#6e3025; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:1.5rem; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; font-size:16px; line-height:1.65; }
+    ::selection { background:#d9cfb9; }
+    a { color:inherit; text-decoration-thickness:1px; text-underline-offset:4px; }
+    a:hover { color:var(--accent); }
+    a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
+    button { font:inherit; }
+    .sheet { max-width:1180px; padding:0 40px; margin:auto; }
+    .skip { position:absolute; left:1rem; top:-100px; padding:.5rem 1rem; background:var(--paper); z-index:10; }
+    .skip:focus { top:1rem; }
+    .eyebrow, .meta, nav, .section-label, .paper-link, .chart-controls, .legend, .axis-label, footer { font-family:Arial,Helvetica,sans-serif; }
+    .eyebrow, .section-label { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; }
+    header { padding-top:30px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--ink); padding-bottom:10px; gap:20px; }
+    .topline span { font-size:12px; color:var(--muted); letter-spacing:.08em; }
+    .masthead { text-align:center; padding:23px 0 21px; }
+    .masthead-title { font-family:'Libre Caslon Text',Georgia,serif; margin:0; font-size:clamp(1.9rem,4vw,3rem); font-weight:700; letter-spacing:-.025em; line-height:1.12; }
+    .masthead p:not(.masthead-title) { margin:8px 0 0; font-size:15px; font-style:italic; color:var(--muted); }
+    .edition { display:flex; justify-content:space-between; gap:16px; border-top:3px double var(--ink); border-bottom:1px solid var(--ink); padding:11px 0; font-size:12px; }
+    .edition .meta { font-size:12px; letter-spacing:.07em; text-transform:uppercase; }
+    nav { display:flex; gap:25px; align-items:center; font-size:13px; }
+    nav a { text-decoration:none; }
+    .lead { display:grid; grid-template-columns: .84fr 1.35fr; gap:38px; padding:34px 0 32px; }
+    .lead-copy { padding-right:30px; border-right:1px solid var(--rule); }
+    .lead .eyebrow { color:var(--accent); }
+    h1 { margin:12px 0 18px; font-size:clamp(1.8rem,2.7vw,2.15rem); line-height:1.12; letter-spacing:-.035em; font-weight:500; }
+    .dek { font-size:18px; line-height:1.5; margin:0 0 20px; color:var(--muted); }
+    .byline { margin:0 0 16px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-family:Arial,Helvetica,sans-serif; }
+    .lead-copy p.explanation { color:var(--muted); font-size:16px; }
+    .paper-link { display:inline-block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+    .lead-figure { margin:0; min-width:0; }
+    .figure-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; }
+    .figure-heading h2 { font-size:21px; line-height:1.3; font-weight:500; margin:0; letter-spacing:-.02em; }
+    .chart-controls { display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--rule); margin:15px 0 14px; }
+    .chart-controls button { background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); padding:8px 12px 8px 0; margin-right:18px; cursor:pointer; font-size:14px; }
+    .chart-controls button[aria-pressed="true"] { color:var(--ink); border-color:var(--ink); font-weight:bold; }
+    .chart-controls button:hover { color:var(--accent); }
+    .chart { width:100%; height:auto; display:block; overflow:visible; }
+    .chart text { font-family:Arial,Helvetica,sans-serif; fill:var(--muted); font-size:13px; }
+    .legend { display:flex; flex-wrap:wrap; gap:20px; font-size:12px; color:var(--muted); margin:4px 0 10px 48px; }
+    .legend span { display:flex; align-items:center; gap:7px; }
+    .legend i { display:inline-block; width:22px; border-top:2px solid var(--ink); }
+    .legend .theory { border-color:#825036; border-top-width:3px; border-top-style:dashed; }
+    figcaption { font-size:14px; line-height:1.5; color:var(--muted); margin-top:15px; }
+    .findings { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--ink); border-bottom:3px double var(--ink); padding:20px 0; }
+    .finding { padding:0 27px; border-left:1px solid var(--rule); }
+    .finding:first-child { padding-left:0; border-left:0; }
+    .finding:last-child { padding-right:0; }
+    .finding strong { font-size:27px; font-variant-numeric:tabular-nums; font-weight:500; line-height:1.1; letter-spacing:-.03em; display:block; }
+    .finding p { font-size:15px; line-height:1.45; margin:7px 0 0; color:var(--muted); }
+    .section-header { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:26px 0 21px; }
+    .section-header p { margin:0; color:var(--muted); font-size:14px; font-style:italic; }
+    h2.section-label { margin:0; }
+    .papers { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; padding-bottom:30px; }
+    .paper { display:flex; flex-direction:column; padding-right:28px; border-right:1px solid var(--rule); min-width:0; }
+    .paper:last-child { padding:0; border:0; }
+    .paper .meta { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.09em; }
+    .paper h3 { font-size:22px; line-height:1.25; text-wrap:pretty; font-weight:500; letter-spacing:-.025em; margin:11px 0 12px; }
+    .paper h3 a { text-decoration:none; }
+    .paper p { font-size:16px; line-height:1.6; margin:0 0 18px; }
+    .paper .paper-link { margin-top:auto; align-self:flex-start; }
+    .paper .math { font-size:16px; text-align:center; padding:8px 0 16px; }
+    .analysis { border-top:3px double var(--ink); display:grid; grid-template-columns:1.2fr 1fr; gap:40px; padding:30px 0 34px; }
+    .analysis h2 { font-size:25px; font-weight:500; letter-spacing:-.025em; line-height:1.22; margin:10px 0 16px; }
+    .analysis p { font-size:16px; margin:0 0 14px; }
+    .theorem { border-left:1px solid var(--rule); padding-left:35px; }
+    .equation { margin:18px 0; font-size:17px; overflow-x:auto; }
+    .small-note { color:var(--muted); font-size:14px !important; }
+    .data-links { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:18px; font-size:14px; }
+    footer { display:flex; justify-content:space-between; gap:18px; padding:16px 0 28px; border-top:1px solid var(--ink); color:var(--muted); font-size:12px; }
+    mjx-container[display="true"] { margin:.65em 0 !important; }
+    @media(min-width:851px) { .sheet { max-width:1003px; } }
+    @media(max-width:850px) { .sheet { padding:0 24px; } .lead { gap:25px; grid-template-columns:.8fr 1fr; } .lead-copy { padding-right:22px; } h1 { font-size:32px; } .dek { font-size:17px; } .paper h3 { font-size:21px; } .papers { gap:20px; } .paper { padding-right:20px; } }
+    @media(max-width:650px) { .sheet { padding:0 20px; } header { padding-top:16px; } .masthead { padding:18px 0; } .masthead-title { font-size:30px; letter-spacing:-.025em; } .masthead p:not(.masthead-title) { font-size:14px; } .edition { flex-direction:column; align-items:center; gap:7px; } nav { gap:22px; } .lead { grid-template-columns:1fr; gap:28px; padding-top:27px; } .lead-copy { padding:0 0 25px; border-right:0; border-bottom:1px solid var(--rule); } h1 { font-size:32px; max-width:450px; } .dek { font-size:18px; } .findings { gap:0; } .finding { padding:0 12px; } .finding strong { font-size:24px; } .finding p { font-size:13px; } .section-header { align-items:flex-start; } .section-header p { max-width:150px; text-align:right; font-size:13px; } .papers { grid-template-columns:1fr; gap:0; padding-bottom:8px; } .paper { padding:22px 0; border:0; border-top:1px solid var(--rule); } .paper:last-child { padding:22px 0; border-top:1px solid var(--rule); } .paper h3 { font-size:23px; } .paper .math { padding:0 0 12px; } .analysis { grid-template-columns:1fr; gap:20px; } .theorem { padding:22px 0 0; border-left:0; border-top:1px solid var(--rule); } footer { flex-direction:column; gap:4px; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+    @media print { body { background:white; font-size:11pt; } .sheet { max-width:none; padding:0; } nav,.chart-controls { display:none; } .lead { gap:20px; } h1 { font-size:36pt; } .paper,.analysis { break-inside:avoid; } a { text-decoration:none; } }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+  <header>
+    <div class="topline"><span class="eyebrow">Exact reproduction &amp; minimum support</span></div>
+    <div class="masthead"><p class="masthead-title">Covariate Contributions</p><p>A study in how much can be preserved with less.</p></div>
+    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 6, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
+  </header>
+  <main id="main">
+    <section class="lead" aria-labelledby="lead-title">
+      <div class="lead-copy">
+        <span class="eyebrow">The question of minimum support</span>
+        <h1 id="lead-title">Exact sums.<br>Minimum support.</h1>
+        <p class="dek">Exact reproduction with the fewest possible terms.</p>
+        <p class="byline">Research by J. R. Landers</p>
+        <p class="explanation">Keep the original values, choose a few, and reassign their weights. The smallest number needed to reproduce a target exactly is the <em>minimum support</em>, \(c^\star\).</p>
+        <a class="paper-link" href="papers/exact_sparsification.pdf">Read the main paper <span aria-hidden="true">&nbsp;&middot;&nbsp;</span> PDF</a>
+      </div>
+      <figure class="lead-figure" aria-labelledby="chart-heading">
+        <div class="figure-heading"><h2 id="chart-heading">Minimum support as the candidate count grows</h2></div>
+        <div class="chart-controls" role="group" aria-label="Choose an experiment measure">
+          <button type="button" data-metric="mean" aria-pressed="true">Mean support</button>
+          <button type="button" data-metric="three" aria-pressed="false">Three suffice</button>
+          <button type="button" data-metric="feasible" aria-pressed="false">Feasibility</button>
+        </div>
+        <svg id="experiment-chart" class="chart" viewBox="0 0 640 320" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Conditional mean support by candidate count</title><desc id="chart-desc">The mean initially rises, then approaches three as candidate count increases to fifty.</desc></svg>
+        <div class="legend"><span><i></i>Recorded experiment</span><span><i class="theory"></i>Exact population</span></div>
+        <figcaption id="chart-caption" aria-live="polite">The conditional mean first rises, then approaches three. The experiment peaks at \(N=7\); the exact population mean peaks at \(N=6\).</figcaption>
+        <noscript><p>JavaScript is needed for this chart. <a href="experiments/random_subset_support/results/figures/support_by_N.png">View the saved support figure</a>.</p></noscript>
+      </figure>
+    </section>
+    <div class="findings" aria-label="Experiment at a glance">
+      <div class="finding"><strong>50,000</strong><p>Independent lists.<br>1,000 at each candidate count.</p></div>
+      <div class="finding"><strong>95.2%</strong><p>Of feasible lists need only three values at \(N=20\).</p></div>
+      <div class="finding"><strong>3</strong><p>The universal lower bound for \(B=1\) and \(y=2.4\).</p></div>
+    </div>
+    <section id="papers" aria-labelledby="papers-title">
+      <div class="section-header"><h2 id="papers-title" class="section-label">The papers</h2><p>One question, three perspectives.</p></div>
+      <div class="papers">
+        <article class="paper">
+          <span class="meta">Theory &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/exact_sparsification.pdf">Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums</a></h3>
+          <p>A selected set reproduces the target exactly when its unweighted capacity reaches it; the actual values determine how few terms suffice.</p>
+          <div class="math">\(\displaystyle\sum_{i\in S}x_i\ge y\)</div>
+          <a class="paper-link" href="papers/exact_sparsification.pdf">Read the paper &middot; PDF</a>
+        </article>
+        <article class="paper">
+          <span class="meta">Companion &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/c_star_companion_note.pdf">Understanding and Computing the Minimum Support \(c^\star\)</a></h3>
+          <p>A concise derivation, an optimal sorting algorithm, and a worked example: take the largest values, then trim the final weight.</p>
+          <div class="math">\(\displaystyle c^\star=\min\{c:A_c\ge y\}\)</div>
+          <a class="paper-link" href="papers/c_star_companion_note.pdf">Read the companion &middot; PDF</a>
+        </article>
+        <article class="paper">
+          <span class="meta">Experiment &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/random_subset_support_note.pdf">Minimum Support for Independent Random Candidates</a></h3>
+          <p>Across 50,000 independent lists, feasibility rises while conditional mean support first rises, then converges toward its lower bound.</p>
+          <div class="math">\(\displaystyle c^\star\ge\left\lceil y/B\right\rceil\)</div>
+          <a class="paper-link" href="papers/random_subset_support_note.pdf">Read the analysis &middot; PDF</a>
+        </article>
+      </div>
+    </section>
+    <section id="analysis" class="analysis" aria-labelledby="analysis-title">
+      <div>
+        <span class="eyebrow">Reading the results</span>
+        <h2 id="analysis-title">Why does the average<br>rise before it falls?</h2>
+        <p>With three candidates, only unusually large values can reach the target. Every feasible list then needs all three. Larger lists admit successes made from smaller values, sometimes requiring four or more terms.</p>
+        <p>As the pool grows further, finding three large values becomes easier. The conditional mean returns toward three. Adding values to any <em>particular</em> feasible list never increases its minimum support.</p>
+        <p class="small-note">Independent uniform values on [0, 1]; target 2.4; candidate counts 1&ndash;50. At 50 candidates, all 1,000 recorded lists needed three values. A finite sample does not establish a population guarantee.</p>
+        <div id="data" class="data-links"><a href="experiments/random_subset_support/results/data/summary.csv" download>Numerical results &middot; CSV</a><a href="experiments/random_subset_support/results/figures/experiment_plots.pdf">All figures &middot; PDF</a><a href="experiments/random_subset_support/results/data/exact_support_theory.csv" download>Exact probabilities &middot; CSV</a></div>
+      </div>
+      <div class="theorem">
+        <span class="eyebrow">The governing principle</span>
+        <h2>Capacity first.<br>Equality follows.</h2>
+        <p>Each value is nonnegative and each reassigned weight lies between zero and one. Enough total capacity is both necessary and sufficient.</p>
+        <div class="equation">\[\sum_{i\in S}v_i x_i=y\quad\Longleftrightarrow\quad\sum_{i\in S}x_i\ge y\]</div>
+        <p class="small-note">The left side means that valid weights \(v_i\in[0,1]\) exist. Set preceding weights to one and scale the last contribution to close the gap exactly.</p>
+        <div class="equation">\[v_{(c^\star)}=\frac{y-A_{c^\star-1}}{x_{(c^\star)}}\]</div>
+        <p class="small-note">Here \(A_c\) is the sum of the \(c\) largest available values. The lower bound depends on \(y/B\); the realized count depends on the values themselves.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>J. R. Landers &nbsp; / &nbsp; Covariate Contributions</span><span>Research notes &amp; reproducible analysis &nbsp; &middot; &nbsp; December 2026</span></footer>
+</div>
+<script id="experiment-data" type="application/json">[{"n":1,"mean":null,"feasible":0.0,"three":null,"exactMean":null,"exactFeasible":0,"exactThree":null},{"n":2,"mean":null,"feasible":0.0,"three":null,"exactMean":null,"exactFeasible":0,"exactThree":null},{"n":3,"mean":3.0,"feasible":0.033,"three":1.0,"exactMean":3.0,"exactFeasible":0.036,"exactThree":1.0},{"n":4,"mean":3.595918367346939,"feasible":0.245,"three":0.40408163265306124,"exactMean":3.584835630965005,"exactFeasible":0.25146666666666667,"exactThree":0.4151643690349947},{"n":5,"mean":3.7993079584775087,"feasible":0.578,"three":0.3494809688581315,"exactMean":3.819572491975688,"exactFeasible":0.559688,"exactThree":0.34412029559325913},{"n":6,"mean":3.8264669163545566,"feasible":0.801,"three":0.4069912609238452,"exactMean":3.879898423635617,"exactFeasible":0.79724,"exactThree":0.3623751944207516},{"n":7,"mean":3.878393051031488,"feasible":0.921,"three":0.3789359391965255,"exactMean":3.8198975840073484,"exactFeasible":0.9236325206349206,"exactThree":0.4167020881155497},{"n":8,"mean":3.647239263803681,"feasible":0.978,"three":0.5112474437627812,"exactMean":3.69776777901164,"exactFeasible":0.9756272726349207,"exactThree":0.48716313425347757},{"n":9,"mean":3.5568982880161126,"feasible":0.993,"three":0.5709969788519638,"exactMean":3.5642111766040316,"exactFeasible":0.9932322873777778,"exactThree":0.5611009499815309},{"n":10,"mean":3.428,"feasible":1.0,"three":0.643,"exactMean":3.4470165489150086,"exactFeasible":0.9983324823191817,"exactThree":0.6308057297074486},{"n":11,"mean":3.364,"feasible":1.0,"three":0.682,"exactMean":3.3534079777813917,"exactFeasible":0.9996299462489504,"exactThree":0.6927814079186577},{"n":12,"mean":3.268,"feasible":1.0,"three":0.758,"exactMean":3.2807686836829553,"exactFeasible":0.9999251776578725,"exactThree":0.7461749454410548},{"n":13,"mean":3.252,"feasible":1.0,"three":0.764,"exactMean":3.2243110371382455,"exactFeasible":0.9999860901371704,"exactThree":0.7913731403618294},{"n":14,"mean":3.171,"feasible":1.0,"three":0.839,"exactMean":3.179950103078965,"exactFeasible":0.9999976048908777,"exactThree":0.8292174738033359},{"n":15,"mean":3.141,"feasible":1.0,"three":0.861,"exactMean":3.144727419745648,"exactFeasible":0.9999996157118516,"exactThree":0.8606603655106942},{"n":16,"mean":3.1100000000000003,"feasible":1.0,"three":0.892,"exactMean":3.1165524597088448,"exactFeasible":0.9999999422556571,"exactThree":0.886629269157505},{"n":17,"mean":3.099,"feasible":1.0,"three":0.902,"exactMean":3.0939119106200197,"exactFeasible":0.9999999918389175,"exactThree":0.9079741504543581},{"n":18,"mean":3.0700000000000003,"feasible":1.0,"three":0.93,"exactMean":3.075672357296396,"exactFeasible":0.9999999989111127,"exactThree":0.9254488277469439},{"n":19,"mean":3.061,"feasible":1.0,"three":0.941,"exactMean":3.0609601942845215,"exactFeasible":0.9999999998623981,"exactThree":0.9397077098254244},{"n":20,"mean":3.048,"feasible":1.0,"three":0.952,"exactMean":3.049088291474323,"exactFeasible":0.9999999999834834,"exactThree":0.9513102174627506},{"n":21,"mean":3.035,"feasible":1.0,"three":0.965,"exactMean":3.039509051611194,"exactFeasible":0.9999999999981121,"exactThree":0.9607290070932771},{"n":22,"mean":3.024,"feasible":1.0,"three":0.976,"exactMean":3.0317825532136324,"exactFeasible":0.999999999999794,"exactThree":0.9683597882073461},{"n":23,"mean":3.021,"feasible":1.0,"three":0.979,"exactMean":3.0255537325675643,"exactFeasible":0.9999999999999785,"exactThree":0.9745314380756387},{"n":24,"mean":3.016,"feasible":1.0,"three":0.984,"exactMean":3.0205353152263474,"exactFeasible":0.9999999999999979,"exactThree":0.9795156756118735},{"n":25,"mean":3.02,"feasible":1.0,"three":0.98,"exactMean":3.0164946331491116,"exactFeasible":0.9999999999999998,"exactThree":0.9835359080532401},{"n":26,"mean":3.0140000000000002,"feasible":1.0,"three":0.986,"exactMean":3.013243215467404,"exactFeasible":1.0,"exactThree":0.9867750837203233},{"n":27,"mean":3.011,"feasible":1.0,"three":0.989,"exactMean":3.010628450192256,"exactFeasible":1.0,"exactThree":0.9893825170639152},{"n":28,"mean":3.008,"feasible":1.0,"three":0.992,"exactMean":3.008526845751447,"exactFeasible":1.0,"exactThree":0.9914797287097897},{"n":29,"mean":3.005,"feasible":1.0,"three":0.995,"exactMean":3.006838558332595,"exactFeasible":1.0,"exactThree":0.9931653835078111},{"n":30,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.00548293655389,"exactFeasible":1.0,"exactThree":0.9945194271838022},{"n":31,"mean":3.008,"feasible":1.0,"three":0.992,"exactMean":3.0043948915725815,"exactFeasible":1.0,"exactThree":0.995606526011156},{"n":32,"mean":3.007,"feasible":1.0,"three":0.993,"exactMean":3.003521940438661,"exactFeasible":1.0,"exactThree":0.9964789097937357},{"n":33,"mean":3.003,"feasible":1.0,"three":0.997,"exactMean":3.0028217998617186,"exactFeasible":1.0,"exactThree":0.9971787101243285},{"n":34,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.002260430215592,"exactFeasible":1.0,"exactThree":0.9977398757019896},{"n":35,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.0018104476314424,"exactFeasible":1.0,"exactThree":0.998189735883356},{"n":36,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.0014498366596976,"exactFeasible":1.0,"exactThree":0.9985502734319182},{"n":37,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.001160907993436,"exactFeasible":1.0,"exactThree":0.9988391580531971},{"n":38,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.000929455666033,"exactFeasible":1.0,"exactThree":0.9990705839579213},{"n":39,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.0007440763453372,"exactFeasible":1.0,"exactThree":0.9992559474270913},{"n":40,"mean":3.001,"feasible":1.0,"three":0.999,"exactMean":3.0005956201383173,"exactFeasible":1.0,"exactThree":0.9994043941242011},{"n":41,"mean":3.002,"feasible":1.0,"three":0.998,"exactMean":3.0004767479299277,"exactFeasible":1.0,"exactThree":0.9995232606271305},{"n":42,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.000381574902873,"exactFeasible":1.0,"exactThree":0.999618430231143},{"n":43,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.0003053836847826,"exactFeasible":1.0,"exactThree":0.9996946193955215},{"n":44,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.000244393684289,"exactFeasible":1.0,"exactThree":0.9997556081638422},{"n":45,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.000195575724583,"exactFeasible":1.0,"exactThree":0.9998044253842713},{"n":46,"mean":3.001,"feasible":1.0,"three":0.999,"exactMean":3.0001565031606456,"exactFeasible":1.0,"exactThree":0.9998434975046552},{"n":47,"mean":3.001,"feasible":1.0,"three":0.999,"exactMean":3.0001252323573837,"exactFeasible":1.0,"exactThree":0.999874768041791},{"n":48,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.0001002067794227,"exactFeasible":1.0,"exactThree":0.9998997934600795},{"n":49,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.0000801800569836,"exactFeasible":1.0,"exactThree":0.9999198200867163},{"n":50,"mean":3.0,"feasible":1.0,"three":1.0,"exactMean":3.0000641542937894,"exactFeasible":1.0,"exactThree":0.9999358457924299}]</script>
+<script>
+(() => {
+  'use strict';
+  const data = JSON.parse(document.getElementById('experiment-data').textContent);
+  const svg = document.getElementById('experiment-chart');
+  const ns = 'http://www.w3.org/2000/svg';
+  const controls = document.querySelectorAll('[data-metric]');
+  const captions = {
+    mean: 'The conditional mean first rises, then approaches three. The experiment peaks at N = 7; the exact population mean peaks at N = 6.',
+    three: 'Among feasible lists, 95.2% need only three values at N = 20. At N = 50, all 1,000 recorded lists do; exact theory gives about 99.9936%.',
+    feasible: 'Only 33 of 1,000 lists succeed at N = 3; 978 succeed at N = 8. A recorded rate of 100% does not imply certain population feasibility.'
+  };
+  const titles = {mean:'Mean support, conditional on feasibility',three:'Probability that three suffice, conditional on feasibility',feasible:'Probability of sufficient total capacity'};
+  function node(tag, attrs, text) {
+    const el = document.createElementNS(ns, tag);
+    Object.entries(attrs || {}).forEach(([key,value]) => el.setAttribute(key,value));
+    if (text !== undefined) el.textContent = text;
+    svg.appendChild(el); return el;
+  }
+  function draw(metric) {
+    svg.replaceChildren();
+    node('title',{id:'chart-title'},titles[metric]);
+    node('desc',{id:'chart-desc'},captions[metric]);
+    const left=49, right=621, top=22, bottom=270;
+    const low=metric==='mean'?3:0, high=metric==='mean'?4:1;
+    const x=n=>left+(n-1)/49*(right-left);
+    const y=v=>bottom-(v-low)/(high-low)*(bottom-top);
+    const ticks=metric==='mean'?[3,3.25,3.5,3.75,4]:[0,.25,.5,.75,1];
+    ticks.forEach(v=>{
+      node('line',{x1:left,x2:right,y1:y(v),y2:y(v),stroke:'#d8d3c7','stroke-width':1});
+      node('text',{x:left-11,y:y(v)+4,'text-anchor':'end'},metric==='mean'?v.toFixed(v%1?2:0):Math.round(v*100)+'%');
+    });
+    [1,10,20,30,40,50].forEach(n=>node('text',{x:x(n),y:bottom+23,'text-anchor':'middle'},n));
+    node('text',{x:(left+right)/2,y:312,'text-anchor':'middle'},'Number of candidates, N');
+    node('text',{x:left,y:13},metric==='mean'?'Mean minimum support':'Probability');
+    const exact={mean:'exactMean',three:'exactThree',feasible:'exactFeasible'}[metric];
+    for (const [key,color,dash] of [[exact,'#825036','6 4'],[metric,'#25251f','']]) {
+      const valid=data.filter(d=>d[key]!==null);
+      node('path',{d:valid.map((d,i)=>(i?'L':'M')+x(d.n).toFixed(2)+','+y(d[key]).toFixed(2)).join(' '),
+        fill:'none',stroke:color,'stroke-width':key===metric?1.8:2.8,'stroke-dasharray':dash});
+    }
+    data.filter(d=>d[metric]!==null).forEach(d=>node('circle',{cx:x(d.n),cy:y(d[metric]),r:2.4,fill:'#25251f'}));
+  }
+  controls.forEach(button=>button.addEventListener('click',()=>{
+    controls.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+    draw(button.dataset.metric);
+    document.getElementById('chart-caption').textContent=captions[button.dataset.metric];
+  }));
+  draw('mean');
+})();
+</script>
+</body>
+</html>

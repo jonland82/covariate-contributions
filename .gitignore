@@ -23,3 +23,6 @@ Thumbs.db
 # Python build intermediates.
 __pycache__/
 *.py[cod]
+
+# Generated GitHub Pages output.
+_site/
