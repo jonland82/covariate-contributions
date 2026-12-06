@@ -3,12 +3,6 @@
   "B": 1.0,
   "y": 2.4,
   "N_values": [
-    20,
-    50,
-    100,
-    200
-  ],
-  "k_values": [
     1,
     2,
     3,
@@ -30,18 +24,12 @@
     19,
     20
   ],
-  "pools_per_N": 100,
-  "trials_per_pool_and_k": 200,
-  "feasible_original_pools": {
-    "20": 100,
-    "50": 100,
-    "100": 100,
-    "200": 100
-  },
+  "repetitions_per_N": 100,
+  "total_lists": 2000,
+  "sampling": "Fresh independent Uniform(0,B) list every repetition.",
   "outcome_codes": {
-    "-1": "original pool infeasible",
-    "0": "subset infeasible",
+    "0": "infeasible list",
     "positive": "c*"
   },
-  "aggregation": "For each k, equally average the four per-N distributions conditional on subset feasibility. Undefined if any N has no feasible trials."
+  "aggregation": "Per-N summaries; support conditions only on list feasibility."
 }

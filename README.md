@@ -9,7 +9,7 @@ Research by **J. R. Landers** on exact sparse reproduction of bounded nonnegativ
 | Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | [LaTeX](papers/exact_sparsification.tex) | [PDF](papers/exact_sparsification.pdf) | 3 |
 | Understanding and Computing the Minimum Support c* | [LaTeX](papers/c_star_companion_note.tex) | [PDF](papers/c_star_companion_note.pdf) | 3 |
 | Scalar Capacity and Feature Pruning | [LaTeX](papers/feature_pruning_bridge.tex) | [PDF](papers/feature_pruning_bridge.pdf) | 3 |
-| Minimum Support under Random Candidate Selection | [LaTeX](papers/random_subset_support_note.tex) | [PDF](papers/random_subset_support_note.pdf) | 4 |
+| Minimum Support for Independent Random Candidates | [LaTeX](papers/random_subset_support_note.tex) | [PDF](papers/random_subset_support_note.pdf) | 3 |
 
 The main paper establishes the capacity criterion and optimal finite selection. The companion explains the calculation with a worked example. The feature-pruning note connects scalar selection to Fourier influence. The experiment note contains formalism, commented pseudocode, results, figures, and discussion.
 
@@ -36,18 +36,17 @@ LaTeX intermediates and Python caches are ignored. Finished PDFs and recorded ex
 
 ## Experiment and plots
 
-In the experiment, `N` is the number of candidate values in the original list, `k` is the number randomly selected, and `c*` is the fewest selected values needed to reproduce the target. A fixed `k` can produce different `c*` values because the selected values differ between trials.
+In the experiment, `N` is the number of independently generated candidate values, and `c*` is the fewest needed to reproduce a fixed target using weights in `[0, 1]`. There is one candidate-count parameter and no separate subset-sampling stage.
 
-The recorded run uses `B = 1`, target `y = 2.4`, `N` in `{20, 50, 100, 200}`, and `k = 1, ..., 20`. It generates 100 original lists for each `N` and draws 200 selections for each list and `k`: **1.6 million subset trials**, with seed `20261205`.
+The recorded run uses `B = 1`, target `y = 2.4`, and `N = 1, ..., 20`. It generates 100 fresh independent lists for each `N`: **2,000 lists**, with seed `20261205`.
 
-- [Distributions for each N](experiments/random_subset_support/results/figures/distributions_by_N.png)
-- [Average distribution and conditional means](experiments/random_subset_support/results/figures/average_distribution_across_N.png)
-- [Feasibility rates](experiments/random_subset_support/results/figures/feasibility_by_k.png)
+- [Support distribution and conditional mean](experiments/random_subset_support/results/figures/support_by_N.png)
+- [Feasibility rates](experiments/random_subset_support/results/figures/feasibility_by_N.png)
 - [All plots as a PDF](experiments/random_subset_support/results/figures/experiment_plots.pdf)
 - [Numerical summary](experiments/random_subset_support/results/data/summary.csv) and [full distributions](experiments/random_subset_support/results/data/distributions.csv)
 - [Experiment instructions and limitations](experiments/random_subset_support/README.md)
 
-About 97.56% of selections are feasible at `k = 8`. At `k = 20`, the equally weighted conditional mean `c*` is 3.056, close to the lower bound of three. Conditional support distributions exclude infeasible selections, so they must be interpreted alongside feasibility rates. This independent-uniform baseline does not predict a population effect of `N` at fixed `k` before conditioning on original-list feasibility.
+At `N = 8`, 99 of 100 lists are feasible. At `N = 20`, all 100 lists have `c* = 3`, the lower bound. The conditional mean initially rises and then trends downward with sampling fluctuations. Conditional support distributions exclude infeasible lists, so they must be interpreted alongside feasibility rates; only three lists succeed at `N = 3`.
 
 ## Reproduce the experiment
 

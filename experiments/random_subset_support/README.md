@@ -1,6 +1,6 @@
-# Random-subset minimum-support experiment
+# Independent-candidate minimum-support experiment
 
-The standalone report is [Minimum Support under Random Candidate Selection](../../papers/random_subset_support_note.pdf), by **J. R. Landers** (four pages).
+The standalone report is [Minimum Support for Independent Random Candidates](../../papers/random_subset_support_note.pdf), by **J. R. Landers**. The directory and source filenames retain their historical names.
 
 ## Reproduce
 
@@ -10,44 +10,55 @@ Run from the repository root with Python 3.10 or later:
 python -m pip install -r experiments/random_subset_support/requirements.txt
 python experiments/random_subset_support/random_subset_support.py
 python experiments/random_subset_support/write_experiment_note_assets.py
+python experiments/random_subset_support/exact_support_theory.py
 python scripts/build_papers.py random_subset_support_note
 ```
 
-The simulation uses random seed `20261205`. The asset script reads saved simulation outcomes without resampling. The build helper compiles the note twice and resolves its cross-references.
+The exact-theory script is optional for the paper build. The simulation uses seed `20261205`. The asset script reads saved outcomes without resampling. The build helper compiles the note twice to resolve cross-references.
 
 ## Notation and design
 
-- `N` is the number of candidate values `x_i` in an original list: 20, 50, 100, or 200.
-- Generate 100 independent original lists for each `N`, with each `x_i` independently uniform on `[0, 1]`. The upper bound is `B = 1`.
-- Fix target `y = 2.4`. For each feasible original list, set every original weight `w_i = y / sum(x)`, so the weighted sum equals `y` and weights are in `[0, 1]`. Record infeasible original lists separately.
-- `k` is the number of entries randomly selected from an original list. For every `k = 1, ..., 20`, draw 200 uniform subsets per feasible original list, without replacement within each draw. Independent continuous random keys implement uniform subset selection.
-- A selection `S` is feasible exactly when the selected unweighted values sum to at least `y`.
-- `c*` is the fewest selected values needed to reproduce `y`. Sort a feasible selection descending and find the first prefix sum reaching `y`. The script checks minimality and the last reassigned weight numerically.
+- `N = 1, ..., 20` is the number of available candidate values.
+- For each `N`, generate 100 independent fresh lists, with each `x_i` independently uniform on `[0, B]`, where `B = 1`. This gives 2,000 lists.
+- Fix target `y = 2.4`. A list is feasible exactly when `sum(x) >= y`: weights in `[0, 1]` can then reproduce `y` exactly.
+- `c*` is the fewest positive weights needed. Sort a feasible list descending and find the first prefix sum reaching `y`. Set preceding weights to one, trim the last weight, and set remaining weights to zero. The simulation verifies minimality and exact reproduction numerically.
+- Feasibility uses all 100 lists per `N`. Support distributions and means use only the feasible lists at that `N`; they are undefined when none succeed.
 
-The distributions condition on selection feasibility and original-list feasibility. Feasibility rates use all selection trials attempted from feasible original lists. All 400 original lists were feasible in the recorded run. At each `k`, the across-`N` distribution is the arithmetic mean of the four per-`N` conditional distributions. It is undefined if any of those distributions has no feasible trials.
+There is no separate parent pool, subset-size `k`, initially assigned weight vector, repeated subset sampling, or average across candidate counts. A random set of distinct entries from an iid pool has the same joint value distribution as a fresh iid list of that size, before conditioning on the pool. Direct list generation therefore addresses the population question with one candidate-count parameter.
 
 ## Recorded outputs
 
-All paths below are relative to this experiment directory.
+Paths are relative to this experiment directory.
 
 | File | Contents |
 | --- | --- |
-| [results/figures/distributions_by_N.png](results/figures/distributions_by_N.png) | Four distribution heatmaps, one for each original-list size |
-| [results/figures/average_distribution_across_N.png](results/figures/average_distribution_across_N.png) | Equal-weight average distribution and conditional means |
-| [results/figures/feasibility_by_k.png](results/figures/feasibility_by_k.png) | Feasibility rates and independent uniform-sum benchmark |
-| [results/figures/experiment_plots.pdf](results/figures/experiment_plots.pdf) | All three figures as a vector PDF |
-| [results/data/summary.csv](results/data/summary.csv) | Trial counts, feasibility rates, and conditional mean support |
-| [results/data/distributions.csv](results/data/distributions.csv) | All conditional probabilities; empty fields are undefined |
-| [results/data/simulation_data.npz](results/data/simulation_data.npz) | Original candidate lists and all trial outcomes |
+| [results/figures/support_by_N.png](results/figures/support_by_N.png) | Conditional support heatmap and mean versus candidate count |
+| [results/figures/feasibility_by_N.png](results/figures/feasibility_by_N.png) | Feasibility rates and exact uniform-sum probability |
+| [results/figures/experiment_plots.pdf](results/figures/experiment_plots.pdf) | Both figures as a vector PDF |
+| [results/data/summary.csv](results/data/summary.csv) | List counts, feasibility rates, and conditional mean support |
+| [results/data/distributions.csv](results/data/distributions.csv) | Conditional probabilities; empty fields are undefined |
+| [results/data/simulation_data.npz](results/data/simulation_data.npz) | All candidate lists and outcomes |
 | [results/data/parameters.json](results/data/parameters.json) | Settings and aggregation convention |
 | [results/note_assets/](results/note_assets/) | Compact vector figures and generated LaTeX table |
 
-In the raw NumPy archive, outcome codes are `-1` for an infeasible original list, `0` for an infeasible selection, and positive integers for `c*`. The outcome axes are `N`, original-list repetition, `k`, trial; axis values are included. Candidate arrays are named `x_N20`, `x_N50`, `x_N100`, and `x_N200`.
+In the raw archive, `outcomes` has axes `(N, repetition)` and shape `(20, 100)`. Zero denotes an infeasible list, and positive integers denote `c*`. `N_values` records the candidate-count axis. Arrays `x_N1`, ..., `x_N20` store the actual lists, each with shape `(100, N)`.
 
 ## Interpretation and limits
 
-With `B = 1` and `y = 2.4`, subsets of size one or two cannot succeed. Their conditional support distributions are undefined, not zero-support outcomes. Every feasible size-three selection has `c* = 3`, although only about 3.67% succeed. The conditional mean initially rises before declining toward the lower bound of three. By `k = 8`, about 97.56% of selections are feasible; at `k = 20`, the equally weighted mean support is about 3.056.
+The lower bound is `ceil(y/B) = 3`. Counts one and two cannot succeed; their conditional distributions are undefined. At `N = 3`, 3 of 100 lists succeed and each has `c* = 3`. The observed conditional mean peaks at approximately 3.952 at `N = 6`, then broadly declines with sampling fluctuations. At `N = 8`, 99 of 100 lists succeed. All 100 lists at `N = 20` have `c* = 3`; this does not establish that the population mean equals three.
 
-Before conditioning on original-list feasibility, this independent uniform model gives the same population law for a random `k`-subset for every `N >= k`. The observed differences across `N` do not establish a systematic population effect.
+Conditioning explains the initial rise: small feasible lists must contain unusually large values, while larger lists can succeed using more smaller values. Adding candidates to any particular feasible list cannot increase its minimum support.
 
-Trials from the same original list share candidate values. They are not independent new lists for uncertainty estimates. In particular, at `N = k = 20`, every trial selects the entire original list. These are descriptive Monte Carlo results without confidence intervals or significance claims.
+Lists are independent across repetitions and candidate counts. With only 100 repetitions, estimates are noisy, particularly when feasibility is rare. These are descriptive summaries without confidence intervals or significance claims. Empirical feasibility of 100% does not imply population certainty.
+
+## Exact population calculation
+
+Run `python experiments/random_subset_support/exact_support_theory.py` to compute the uniform-candidate population distribution and conditional mean using exact rational arithmetic. It reads saved simulation outcomes for comparison and does not resample them. Its derivation uses `n` for the candidate count represented by `N` in the paper.
+
+- [Theory compared with simulation](results/figures/exact_support_theory_comparison.png)
+- [Exact probabilities and means through N = 100](results/data/exact_support_theory.csv)
+- [Global-maximum certificate](results/data/exact_support_peak_certificate.json)
+
+For independent uniform candidates with `y/B = 2.4`, the conditional mean has its unique global maximum at `N = 6`, with exact value `1043958449 / 269068500`, approximately `3.8798984`. The certificate combines exact comparisons over `3 <= N <= 20` with an analytical upper bound valid for every `N >= 21`. The excess mean satisfies `m_N - 3 ~ (9/2)(4/5)^N`. A unique global maximum does not by itself establish only one turning point.
+
+This theory matches the new independent-list design, with support conditioning only on the list's own feasibility. Finite simulation summaries fluctuate around the population quantities. Novelty is **not established**: the calculation uses classical methods for linear combinations of uniform order statistics; see [Diniz, de Souza e Silva, and Gail](https://doi.org/10.1287/ijoc.14.2.124.121).

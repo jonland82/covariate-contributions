@@ -1,0 +1,12 @@
+{
+  "theta": "12/5",
+  "unique_global_maximizer_N": 6,
+  "mean_at_peak_exact": "1043958449/269068500",
+  "mean_at_peak": 3.879898423635617,
+  "finite_comparisons": "All 3 <= n <= 20, except n=6, have smaller exact means.",
+  "tail_bound_from_N": 21,
+  "upper_bound_for_all_N_ge_21_exact": "129502280271091143099/34549225920103515625",
+  "upper_bound_for_all_N_ge_21": 3.748341006845433,
+  "excess_mean_asymptotic": "m_n - 3 ~ (9/2)*(4/5)^n",
+  "novelty_status": "Not established; known order-statistics machinery is used."
+}
