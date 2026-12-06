@@ -4,7 +4,7 @@
 
 We study the smallest subset of nonnegative values that can reproduce a fixed target exactly when their weights may be reassigned within [0, 1]. We characterize when this is possible and analyze how the required subset size changes as more candidate values become available.
 
-The site presents three papers, MathJax equations, and interactive charts comparing a 50,000-list experiment with exact population probabilities.
+The site presents three papers and compares a 50,000-list experiment with exact population probabilities.
 
 ## Featured papers
 
