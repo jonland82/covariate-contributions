@@ -2,7 +2,7 @@
 
 **[Explore the analysis and papers](https://jonland82.github.io/covariate-contributions/)**
 
-We study how to recreate a total using as few of the original numbers as possible, taking some or all of each. We find when this works and how having more numbers to choose from changes how many we need.
+We study the smallest subset of nonnegative values that can reproduce a fixed target exactly when their weights may be reassigned within [0, 1]. We characterize when this is possible and analyze how the required subset size changes as more candidate values become available.
 
 The site presents three papers, MathJax equations, and interactive charts comparing a 50,000-list experiment with exact population probabilities.
 
