@@ -1,8 +1,8 @@
-﻿# Covariate Contributions
-
-Exact sparse reproduction of bounded nonnegative weighted sums: capacity, minimum support, and the behavior of independent random candidates.
+# Covariate Contributions
 
 **[Explore the analysis and papers](https://jonland82.github.io/covariate-contributions/)**
+
+Exact sparse reproduction of bounded nonnegative weighted sums: capacity, minimum support, and the behavior of independent random candidates.
 
 The site presents three papers, MathJax equations, and interactive charts comparing a 50,000-list experiment with exact population probabilities.
 

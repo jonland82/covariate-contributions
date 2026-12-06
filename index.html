@@ -34,8 +34,10 @@
     .eyebrow, .meta, nav, .section-label, .paper-link, .chart-controls, .legend, .axis-label, footer { font-family:Arial,Helvetica,sans-serif; }
     .eyebrow, .section-label { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; }
     header { padding-top:30px; }
-    .topline { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--ink); padding-bottom:10px; gap:20px; }
+    .topline { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; border-bottom:1px solid var(--ink); padding-bottom:10px; gap:20px; }
     .topline span { font-size:12px; color:var(--muted); letter-spacing:.08em; }
+    .repo-link { font-family:Arial,Helvetica,sans-serif; font-size:13px; white-space:nowrap; text-decoration:none; }
+    .repo-link:hover { text-decoration:underline; }
     .masthead { text-align:center; padding:23px 0 21px; }
     .masthead-title { font-family:'Libre Caslon Text',Georgia,serif; margin:0; font-size:clamp(1.9rem,4vw,3rem); font-weight:700; letter-spacing:-.025em; line-height:1.12; }
     .masthead p:not(.masthead-title) { margin:8px 0 0; font-size:15px; font-style:italic; color:var(--muted); }
@@ -103,7 +105,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="sheet">
   <header>
-    <div class="topline"><span class="eyebrow">Exact reproduction &amp; minimum support</span></div>
+    <div class="topline"><span class="eyebrow">Exact reproduction &amp; minimum support</span><a class="repo-link" href="https://github.com/jonland82/covariate-contributions">GitHub repository</a></div>
     <div class="masthead"><p class="masthead-title">Covariate Contributions</p><p>A study in how much can be preserved with less.</p></div>
     <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 6, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
   </header>
