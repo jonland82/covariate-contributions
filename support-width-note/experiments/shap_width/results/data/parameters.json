@@ -1,0 +1,20 @@
+{
+  "seed": 20261207,
+  "targets": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "reps": 12,
+  "xgb": {
+    "max_depth": 3,
+    "learning_rate": 0.1,
+    "subsample": 0.8,
+    "fixed_trees": 150,
+    "scaled_trees": "max(150, 25N)"
+  },
+  "logistic": {
+    "C": 1.0
+  },
+  "features": "standardized"
+}

@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\newtheorem{proposition}{Proposition}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title{Minimum Support Under Growing Width}
+\author{J. R. Landers}
+\date{December 7, 2026}
+\begin{document}
+\begin{center}
+{\Large Minimum Support Under Growing Width\par}
+\vspace{4pt}
+{\normalsize Order statistics, and what they predict for SHAP attributions\par}
+\vspace{5pt}
+{J. R. Landers\par}
+\vspace{3pt}
+{\small December 7, 2026\par}
+\end{center}
+\begin{abstract}
+For independent uniform candidates, the conditional mean minimum support $m_N$ rises and then falls as the candidate count $N$ grows. We separate the two sides. The rise is a selection effect confined to a feasibility front near $N\approx2\theta$. The fall is unconditional order statistics, first algebraic and then exponential, at a rate fixed by the fractional slack of the target. We then treat positive SHAP contributions of a fitted model as candidates and vary model width. The iid prediction holds only when the per-feature attribution scale is stable in $N$. Across three datasets, three models and three targets, the second-half direction of $m_N$ matched the direction of that scale drift in all 27 cases. Width-scaled boosting restores the hump that a fixed tree budget erases; correlated features erase it under every model tested.
+\end{abstract}
+
+\section{Setting}
+Fix a target $y>0$ and candidates $0\le x_i\le B$. Weights $w_i\in[0,1]$ with $\sum_iw_ix_i=y$ exist exactly on the feasibility event $F_N=\{\sum_ix_i\ge y\}$~\cite{exact}. Writing $\theta=y/B$ and $A_r$ for the sum of the $r$ largest normalized values, the minimum support on $F_N$ is
+\begin{equation}\label{eq:cstar}
+c^\star=\min\{r:A_r\ge\theta\}\ \ge\ r_0:=\lfloor\theta\rfloor+1\quad\text{almost surely},
+\end{equation}
+with greedy weights attaining it. For iid uniform candidates, set $H_{N,r}=P(A_r<\theta)$. The exact-mean note~\cite{mean} gives $P(c^\star>r\mid F_N)=(H_{N,r}-H_{N,N})/(1-H_{N,N})$, the conditional mean $m_N=E[c^\star\mid F_N]=r_0+\sum_{r=r_0}^{N-1}P(c^\star>r\mid F_N)$, and a finite alternating sum for $H_{N,r}$. Everything in Section~2 is read off those formulas or checked against simulation. Nothing there replaces them.
+
+\section{Three regimes of the support surface}
+
+\paragraph{Selection builds the ridge.}
+On the $(N,\theta)$ plane (Figure~\ref{fig:theory}A), $m_N$ is defined only where feasibility has positive probability. It peaks along a front near $N\approx2\theta+1$, where the sum of $N$ uniforms, with mean $N/2$, just reaches $\theta$. In 4,000 lists per cell, the observed peaks for $\theta=3,6,9,12,15$ sit at $N=7,13,19,25,31$, with feasibility $0.63$--$0.72$ at the peak and height $0.68N$--$0.76N$. Left of the front, a list is feasible only through an atypically large total. It then clears $\theta$ by a narrow margin and must spend nearly all of its values. This conditioning is what raises $m_N$.
+
+\paragraph{Order statistics drive the descent.}
+For the original example $\theta=2.4$, 978 of 1,000 lists are feasible at $N=8$~\cite{random}, yet $m_N$ keeps falling until $N\approx30$. Once $F_N$ is nearly certain, conditioning does little. The descent is the unconditional approach of the top order statistics to one. While $\theta\ll N$ but $\theta$ is large, an empirical-quantile argument gives a useful fluid approximation. The top fraction $p$ of $N$ uniforms sums to about $N(p-p^2/2)$. Setting this equal to $\theta$ and rounding up gives
+\begin{equation}\label{eq:fluid}
+m_N\approx N-\sqrt{N^2-2\theta N}+\tfrac12\ \approx\ \theta+\frac{\theta^2}{2N}+\tfrac12\qquad(N>2\theta).
+\end{equation}
+This is a heuristic, not a theorem. For $\theta\ge3$ it tracks simulation to within 6\% over $2.5\theta\le N\le\theta^2/2$ (Figure~\ref{fig:theory}B). Beyond that range the integer floor takes over. The intermediate descent is therefore algebraic, of order $\theta^2/N$, and slow for large targets.
+
+\paragraph{Slack sets the final decay.}
+Eventually the floor $r_0$ is reached exponentially. Let $\delta=r_0-\theta\in(0,1]$ be the fractional slack.
+
+\begin{proposition}\label{prop:decay}
+For fixed $\theta$ and iid Uniform$[0,1]$ candidates, as $N\to\infty$,
+\[
+P(c^\star>r_0\mid F_N)=\frac{r_0^{\,r_0-1}}{(r_0-1)!}\Bigl(1-\frac{\delta}{r_0}\Bigr)^{N}\bigl(1+o(1)\bigr),
+\qquad m_N-r_0\sim P(c^\star>r_0\mid F_N).
+\]
+\end{proposition}
+\begin{proof}
+In the alternating sum for $H_{N,r_0}$~\cite{mean}, the $k$-th term is, up to factors independent of $N$, $\bigl((\theta-k)/(r_0-k)\bigr)^N$. Since $\theta<r_0$, the ratio $(\theta-k)/(r_0-k)$ strictly decreases in $k$, so the $k=0$ term $\theta^N/\bigl((r_0-1)!\,r_0^{N-r_0+1}\bigr)$ dominates. It equals the stated main term because $\theta/r_0=1-\delta/r_0$. The same argument gives $H_{N,r}=O\bigl((\theta/r)^N\bigr)$ for $r>r_0$, which is exponentially smaller. Because $H_{N,r}$ decreases in $r$, the at most $N$ terms with $r>r_0$ in $m_N$ sum to $O\bigl(N(\theta/(r_0+1))^N\bigr)$. Finally, $H_{N,N}=P(\sum U_i<\theta)\le\theta^N/N!$ is negligible.
+\end{proof}
+
+The decay rate $-\log(1-\delta/r_0)$ jumps at every integer $\theta$. Integer targets carry the full slack $\delta=1$ and settle fastest. Targets just below an integer barely decay. This is the sawtooth banding in Figure~\ref{fig:theory}A. For $\theta=2.4$ the main term gives $4.5\times0.8^N$, within 0.5\% of the exact tail at $N=40$; at $N=10$ it overstates the tail by 31\%. Taken together, a sharp front, a slow algebraic slope and an exponential tail whose rate depends on the slack describe the whole surface.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{experiments/note_assets/fig_theory.pdf}
+\caption{A: simulated excess $m_N-r_0$, 4,000 lists per cell, omitted below 40 feasible lists. The dashed line is the front $N=2\theta+1$. B: two cross-sections with the fluid approximation~\eqref{eq:fluid}; dotted lines mark $r_0$. C: exact tail $P(c^\star>r_0\mid F_N)$ (solid) and the main term of Proposition~\ref{prop:decay} (dashed).}\label{fig:theory}
+\end{figure}
+
+\section{SHAP contributions as candidates}
+
+\paragraph{Mapping.}
+An additive attribution writes a model's log-odds as $f(x)=\phi_0+\sum_i\phi_i(x)$~\cite{shap}. For one prediction, take candidates $x_i=\max(\phi_i,0)$ and a target gap $y$ in log-odds. Then $c^\star$ is the fewest features that, moved partially toward the baseline, account for $y$, with at most one feature moved fractionally. Feasibility means that the positive attribution mass reaches $y$. This is a statement about the attribution, not about re-querying the model.
+
+\paragraph{Prediction.}
+The iid theory assumes the distribution of candidate values does not depend on $N$. In a model the relevant scale is the per-feature attribution size $s(N)=\mathrm{mean}|\phi_i|$. Its effective target is $\theta_N\approx y/s(N)$. If $s$ is stable or grows with width, $\theta_N$ is fixed or shrinks and the model should follow the descent of Section~2. If $s$ shrinks, $\theta_N$ grows with $N$ and holds the model near the feasibility front; for $s\propto1/N$ it stays on the ridge. In that case $m_N$ should rise.
+
+\paragraph{Design.}
+We used three datasets, all bundled with scikit-learn or generated, with standardized features: Wisconsin breast cancer (30 features, built from 10 measurements, each reported as mean, standard error and worst value); digits with label $\ge5$ (61 non-constant pixels); and 3,000 synthetic rows with 60 independent Gaussian features and logistic labels of equal weight $0.35$. For each width $N$, 12 random feature subsets were fitted with three models: logistic regression ($C=1$; exact linear SHAP $\beta_i(x_i-\bar x_i)$); XGBoost~\cite{xgb} with 150 trees (depth 3, learning rate 0.1); and XGBoost with $\max(150,25N)$ trees. Tree SHAP~\cite{treeshap} gave exact contributions on every row. Targets were $y\in\{1,2,3\}$, and means pool all feasible rows. Seed \texttt{20261207}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{experiments/note_assets/fig_shap.pdf}
+\caption{Top: conditional mean minimum support at $y=2$ against model width; bands are $\pm1$ standard error across the 12 subsets. Bottom: per-feature attribution scale relative to $N=1$. Points with fewer than 30 feasible rows are omitted. Low-$N$ points on digits and independent data rest on low feasibility and are noisy.}\label{fig:shap}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Second-half diagnostic at $y=2$: change in $m$ and ratio of attribution scale between $N_{1/2}\approx N_{\max}/2$ and $N_{\max}$. Here $m$ falls where $s$ holds or grows and rises where $s$ shrinks. The same sign agreement holds at $y=1$ and $y=3$, for 27 of 27 cases.}\label{tab:shape}
+\vspace{2pt}
+\input{experiments/note_assets/shape_table.tex}
+\end{table}
+
+\paragraph{Results.}
+Figure~\ref{fig:shap} and Table~\ref{tab:shape} show two causes of dilution.
+\emph{Capacity.} On independent data, a fixed tree budget spreads thinner as width grows, and $s(60)/s(1)=0.51$. Support then climbs to $12.2$ terms with no turn. Scaling the budget with $N$ reverses the drift, giving $s(60)/s(1)=2.19$, and restores the hump: a peak of $5.54$ at $N=16$, falling to $2.26$. Logistic regression shows the same shape, with a peak of $7.84$ at $N=20$. Its coefficients grow as omitted signal is absorbed.
+\emph{Redundancy.} On breast cancer, all three models dilute, with $s(30)/s(1)$ between $0.16$ and $0.29$, and support rises under every one. Added features largely restate measurements already present, so they split credit regardless of model capacity.
+Digits sits in between. Under logistic regression the scale holds, and support peaks at $3.55$ ($N=16$) and falls to $2.09$. Width-scaled boosting holds its scale to $N\approx30$ and stays near $2.4$, then ticks up as $s$ declines.
+
+\paragraph{Reading and limits.}
+In these runs, explanation size under growing width behaved like the iid theory in exactly the cells where the per-feature attribution scale was stable. Rising support therefore signals dilution, which the bottom row of Figure~\ref{fig:shap} attributes either to model capacity or to redundancy in the data. The evidence is limited: 9 dataset--model cells evaluated at 3 correlated targets is a small sample, and $s(N)$ is a crude summary of a whole distribution. The analysis also covers only positive parts of additive attributions on the log-odds scale. Logistic scale depends on regularization, and there are 12 subsets per width. Testing the rule on larger tabular benchmarks, and on model-level recourse rather than attributions, is the natural next step.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{exact} J. R. Landers. \emph{Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums}. December 5, 2026.
+\bibitem{mean} J. R. Landers. \emph{Exact Mean Minimum Support Among Feasible Lists}. Accompanying derivation.
+\bibitem{random} J. R. Landers. \emph{Minimum Support for Independent Random Candidates}. December 6, 2026.
+\bibitem{shap} S. M. Lundberg and S.-I. Lee. A unified approach to interpreting model predictions. \emph{NeurIPS}, 2017.
+\bibitem{treeshap} S. M. Lundberg et al. From local explanations to global understanding with explainable AI for trees. \emph{Nature Machine Intelligence} 2, 56--67, 2020.
+\bibitem{xgb} T. Chen and C. Guestrin. XGBoost: A scalable tree boosting system. \emph{KDD}, 2016.
+\end{thebibliography}
+\end{document}
