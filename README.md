@@ -4,7 +4,7 @@
 
 We study the smallest subset of nonnegative values that can reproduce a fixed target exactly when their weights may be reassigned within [0, 1]. We characterize when this is possible and analyze how the required subset size changes as more candidate values become available.
 
-The site presents three papers and compares a 50,000-list experiment with exact population probabilities.
+The site presents three papers and an associated derivation, and compares a 50,000-list experiment with exact population probabilities.
 
 ## Featured papers
 
@@ -13,6 +13,8 @@ The site presents three papers and compares a 50,000-list experiment with exact 
 | Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | Establishes the capacity criterion, sharp lower bound, and optimal finite selection rule. | [PDF](papers/exact_sparsification.pdf) / [LaTeX](papers/exact_sparsification.tex) |
 | Understanding and Computing the Minimum Support c* | Explains the derivation and sorting algorithm with a worked example. | [PDF](papers/c_star_companion_note.pdf) / [LaTeX](papers/c_star_companion_note.tex) |
 | Minimum Support for Independent Random Candidates | Studies feasibility and conditional support as the number of independent candidates grows. | [PDF](papers/random_subset_support_note.pdf) / [LaTeX](papers/random_subset_support_note.tex) |
+
+Associated derivation: **Exact Mean Minimum Support Among Feasible Lists** ([PDF](papers/conditional_mean_support_note.pdf) / [LaTeX](papers/conditional_mean_support_note.tex)). This two-page note derives the conditional mean from feasibility and support-count probabilities, with an exact finite-sum formula for uniform candidates.
 
 For nonnegative candidates and weights in `[0, 1]`, a selected set can reproduce target `y` exactly if and only if its unweighted sum is at least `y`. Minimum support `c*` is the fewest largest values whose sum reaches that threshold, and is at least `ceil(y/B)` when each value is bounded by `B`.
 
@@ -59,7 +61,7 @@ The simulation writes the lists, outcomes, CSV summaries, and full-size figures.
 Install a LaTeX distribution providing `pdflatex`, then run:
 
 ```sh
-python scripts/build_papers.py exact_sparsification c_star_companion_note random_subset_support_note
+python scripts/build_papers.py exact_sparsification c_star_companion_note random_subset_support_note conditional_mean_support_note
 ```
 
 The helper compiles each paper twice to resolve cross-references. Finished PDFs and recorded results are versioned; LaTeX intermediates and Python caches are ignored.

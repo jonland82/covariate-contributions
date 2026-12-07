@@ -1,7 +1,7 @@
 """Build the manuscript PDFs, keeping LaTeX intermediates beside their sources.
 
 Usage: python scripts/build_papers.py [manuscript_stem ...]
-With no arguments, build all four manuscripts. Requires pdflatex on PATH.
+With no arguments, build all registered manuscripts. Requires pdflatex on PATH.
 """
 
 import argparse
@@ -16,6 +16,7 @@ PAPERS = (
     "c_star_companion_note",
     "feature_pruning_bridge",
     "random_subset_support_note",
+    "conditional_mean_support_note",
 )
 
 

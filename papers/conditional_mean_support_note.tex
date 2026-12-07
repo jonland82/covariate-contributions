@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.04}
+\begin{document}
+\begin{center}
+{\Large\bfseries Exact Mean Minimum Support\\Among Feasible Lists}\par
+\vspace{4pt}
+{\small J. R. Landers}
+\end{center}
+
+\textbf{Question.} Let $N$ be a positive integer and let $X_1,\ldots,X_N$ be independent
+values drawn uniformly from $[0,B]$. Among lists that can reach a target $y$, how
+many values are needed, on average, to reproduce it exactly? Each value may receive
+a weight between zero and one.
+
+For a realization $x_1,\ldots,x_N$ of this list, choose weights
+$w=(w_1,\ldots,w_N)$ to solve
+\[
+c^\star=\min_{w\in[0,1]^N}\#\{i:w_i>0\}
+\quad\text{subject to}\quad \sum_{i=1}^N w_i x_i=y.
+\]
+Here $\#$ counts indices with positive weights; this count is the \emph{support}.
+Such weights exist exactly when the list's total is at least $y$. The random
+feasibility event is
+\[
+\boxed{\displaystyle F_N=\left\{\sum_{i=1}^N X_i\ge y\right\}.}
+\]
+Necessity follows from $w_i\le1$. For sufficiency, add values until their sum
+first reaches $y$, then reduce the last weight to close the gap exactly.
+
+\textbf{Normalize and sort.} Assume $B>0$ and $0<y<NB$, so feasibility has positive
+probability. Define
+\[
+U_i=\frac{X_i}{B},\qquad \theta=\frac{y}{B}.
+\]
+The $U_i$ are independent Uniform$[0,1]$ values; $\theta$ is the target in these
+units. Capital letters denote random values; lowercase $x_i$ denotes an observed
+value of $X_i$. Sort in decreasing order and define the partial sums
+\[
+U_{(1)}\ge\cdots\ge U_{(N)},\qquad
+A_r=\sum_{j=1}^r U_{(j)},\qquad A_0=0.
+\]
+The largest $r$ values give the greatest capacity available with $r$ terms.
+Therefore, on a feasible list,
+\[
+c^\star=\min\{r\in\{1,\ldots,N\}:A_r\ge\theta\}.
+\]
+Infeasible lists have no finite minimum support and are excluded from the mean.
+
+\textbf{The two probability steps.} Write $P$ for probability and $E$ for expectation.
+For integer counts $r=0,\ldots,N$, let
+\[
+H_{N,r}=P(A_r<\theta),\qquad q_N=P(F_N)=1-H_{N,N}.
+\]
+Thus $H_{N,r}$ is the probability that even the $r$ largest values fall short,
+and $q_N$ is the feasible fraction in the population. Exactly $c$ terms are
+needed when $A_{c-1}<\theta\le A_c$. Since these failure events are nested,
+\[
+\boxed{\displaystyle
+P(c^\star=c\mid F_N)=\frac{H_{N,c-1}-H_{N,c}}{q_N},
+\qquad c=1,\ldots,N.}
+\]
+The numerator counts lists that first reach the target at $c$ terms. Dividing by
+$q_N$ restricts the comparison to feasible lists.
+
+\newpage
+\textbf{Derive the conditional mean.} Set $r_0=\lfloor\theta\rfloor+1$,
+where $\lfloor\theta\rfloor$ means rounding down. This is the smallest support
+with positive probability. For a noninteger target it equals $\lceil\theta\rceil$,
+the target rounded up. For an integer target, that many normalized values could
+reach it only if all equaled one, an event of probability zero.
+
+Average the support counts using their conditional probabilities:
+\[
+m_N:=E[c^\star\mid F_N]
+=\frac{1}{q_N}\sum_{c=r_0}^{N}c\bigl(H_{N,c-1}-H_{N,c}\bigr).
+\]
+To see the cancellation, shift the index in the first part of the sum:
+\begin{align*}
+q_Nm_N
+&=\sum_{r=r_0-1}^{N-1}(r+1)H_{N,r}
+  -\sum_{r=r_0}^{N}rH_{N,r}\\[3pt]
+&=r_0H_{N,r_0-1}+\sum_{r=r_0}^{N-1}H_{N,r}-NH_{N,N}\\[3pt]
+&=r_0+\sum_{r=r_0}^{N-1}H_{N,r}-NH_{N,N}.
+\end{align*}
+The last equality uses $H_{N,r_0-1}=1$: fewer than $r_0$ terms fall short with
+probability one. Substituting $q_N=1-H_{N,N}$ gives
+\[
+\boxed{\displaystyle
+m_N=r_0+\frac{\sum_{r=r_0}^{N-1}(H_{N,r}-H_{N,N})}{1-H_{N,N}}.}
+\]
+This also has a direct reading. For each $r$, subtracting $H_{N,N}$ removes
+infeasible lists from the event that $r$ terms fail. Hence
+\[
+\frac{H_{N,r}-H_{N,N}}{q_N}=P(c^\star>r\mid F_N).
+\]
+Start with $r_0$, then add the probability of needing each additional term.
+When $N=r_0$, the sum is empty and $m_N=r_0$.
+
+\textbf{Make the formula explicit.} For uniform candidates, $H_{N,r}=1$ when
+$r\le\theta$. For $\theta<r\le N$, the order-statistic calculation gives
+\[
+\boxed{\displaystyle
+H_{N,r}=\frac{1}{(r-1)!}
+\sum_{k=0}^{\lfloor\theta\rfloor}(-1)^k\binom{r-1}{k}
+\frac{(\theta-k)^N}{(r-k)^{N-r+1}}.}
+\]
+Here $!$ denotes factorial and $\binom{r-1}{k}$ is a binomial coefficient.
+This expression follows by conditioning on the $r$th largest value, applying
+inclusion--exclusion to the sum above it, and integrating over that value.
+Substitution into the boxed mean gives an exact finite-sum formula.
+
+\textbf{Read the figures.} Figure 2's left panel gives $q_N$; its right panel gives
+$P(c^\star=3\mid F_N)$ for the original target $y/B=2.4$. Figure 1's right panel
+averages \emph{all} support counts, not just three. In that example, start at three
+and add the conditional probabilities of needing more than three, more than four,
+and so on, through more than $N-1$.
+These are population quantities. Curves from sampled lists fluctuate around them.
+
+{\footnotesize Related distribution methods: M. C. Diniz, E. de Souza e Silva,
+and H. R. Gail (2002), ``Calculating the Distribution of a Linear Combination of
+Uniform Order Statistics,'' \emph{INFORMS Journal on Computing} 14(2), 124--131.
+\href{https://doi.org/10.1287/ijoc.14.2.124.121}{doi:10.1287/ijoc.14.2.124.121}.}
+\end{document}
