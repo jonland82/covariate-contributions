@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8f3">
+  <meta name="theme-color" content="#f5f1e7">
   <meta name="description" content="Research by J. R. Landers on exact sparse reproduction, minimum support, and independent random candidates. Papers, equations, and a reproducible 50,000-list experiment.">
   <title>Covariate Contributions &mdash; Research by J. R. Landers</title>
   <script>
@@ -19,10 +19,14 @@
       font-weight:700;
       font-display:swap;
     }
-    :root { --paper:#faf8f3; --ink:#292923; --muted:#666359; --rule:#c7c2b7; --accent:#6e3025; }
+    :root { --paper:#f5f1e7; --ink:#000; --muted:#000; --rule:#c7c2b7; --accent:#000; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; scroll-padding-top:1.5rem; }
     body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; font-size:16px; line-height:1.65; }
+    body {
+      background-image:radial-gradient(ellipse at 10% 0%,rgba(139,113,66,.04),transparent 60%),radial-gradient(ellipse at 90% 55%,rgba(255,255,255,.2),transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.035' filter='url(%23grain)'/%3E%3C/svg%3E");
+      background-size:auto,auto,160px 160px;
+    }
     ::selection { background:#d9cfb9; }
     a { color:inherit; text-decoration-thickness:1px; text-underline-offset:4px; }
     a:hover { color:var(--accent); }
@@ -65,7 +69,7 @@
     .legend { display:flex; flex-wrap:wrap; gap:20px; font-size:12px; color:var(--muted); margin:4px 0 10px 48px; }
     .legend span { display:flex; align-items:center; gap:7px; }
     .legend i { display:inline-block; width:22px; border-top:2px solid var(--ink); }
-    .legend .theory { border-color:#825036; border-top-width:3px; border-top-style:dashed; }
+    .legend .theory { border-color:#d88b80; border-top-width:5px; border-top-style:solid; }
     figcaption { font-size:14px; line-height:1.5; color:var(--muted); margin-top:15px; }
     .findings { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--ink); border-bottom:3px double var(--ink); padding:20px 0; }
     .finding { padding:0 27px; border-left:1px solid var(--rule); }
@@ -225,12 +229,12 @@
     node('text',{x:(left+right)/2,y:312,'text-anchor':'middle'},'Number of candidates, N');
     node('text',{x:left,y:13},metric==='mean'?'Mean minimum support':'Probability');
     const exact={mean:'exactMean',three:'exactThree',feasible:'exactFeasible'}[metric];
-    for (const [key,color,dash] of [[exact,'#825036','6 4'],[metric,'#25251f','']]) {
+    for (const [key,color] of [[exact,'#d88b80'],[metric,'#25251f']]) {
       const valid=data.filter(d=>d[key]!==null);
       node('path',{d:valid.map((d,i)=>(i?'L':'M')+x(d.n).toFixed(2)+','+y(d[key]).toFixed(2)).join(' '),
-        fill:'none',stroke:color,'stroke-width':key===metric?1.8:2.8,'stroke-dasharray':dash});
+        fill:'none',stroke:color,'stroke-width':key===metric?2.6:5.5,'stroke-linecap':'round','stroke-linejoin':'round'});
     }
-    data.filter(d=>d[metric]!==null).forEach(d=>node('circle',{cx:x(d.n),cy:y(d[metric]),r:2.4,fill:'#25251f'}));
+    data.filter(d=>d[metric]!==null).forEach(d=>node('circle',{cx:x(d.n),cy:y(d[metric]),r:3.2,fill:'#25251f'}));
   }
   controls.forEach(button=>button.addEventListener('click',()=>{
     controls.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
