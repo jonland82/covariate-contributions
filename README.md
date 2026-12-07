@@ -4,7 +4,7 @@
 
 We study the smallest subset of nonnegative values that can reproduce a fixed target exactly when their weights may be reassigned within [0, 1]. We characterize when this is possible and analyze how the required subset size changes as more candidate values become available.
 
-The site presents three papers and an associated derivation, and compares a 50,000-list experiment with exact population probabilities.
+The site presents three papers, an associated derivation, and an interactive 3D explorer, and compares a 50,000-list experiment with exact population probabilities.
 
 ## Featured papers
 
@@ -19,6 +19,8 @@ Associated derivation: **Exact Mean Minimum Support Among Feasible Lists** ([PDF
 For nonnegative candidates and weights in `[0, 1]`, a selected set can reproduce target `y` exactly if and only if its unweighted sum is at least `y`. Minimum support `c*` is the fewest largest values whose sum reaches that threshold, and is at least `ceil(y/B)` when each value is bounded by `B`.
 
 ## Experiment and findings
+
+[**Explore feasibility and minimum support in 3D**](explorers/support-landscape.html). Adjust candidate count `N` and target `y` for Uniform[0, 1] candidates. Surface height shows the sampled mean minimum support among feasible lists; color shows exact feasibility probability. The gold cross-section follows the selected target, and the marker identifies the selected candidate count. Means use 1,000 lists per `N`; cells with fewer than 20 feasible lists are omitted. The [editable source](work/support-landscape.html) and published explorer embed their data; Three.js loads from a CDN.
 
 The recorded run uses `B = 1`, `y = 2.4`, and `N = 1, ..., 50`, with 1,000 fresh independent uniform lists per candidate count: **50,000 lists**, seed `20261205`. There is no separate subset-sampling stage.
 
