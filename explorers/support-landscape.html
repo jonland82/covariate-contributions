@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Feasibility and Minimum Support | Covariate Contributions</title>
-<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:55vw;height:calc(100vh - 2rem);margin:0 auto;border:0}@media(max-width:1199px){iframe{width:100%}}</style>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:55vw;height:calc(100vh - 2rem);margin:0 auto;border:0}@media(max-width:1199px){iframe{width:100%}}@media(min-width:632px) and (min-height:632px){iframe{height:calc(100dvh - 2rem)!important}}</style>
 
 </head>
 <body>
@@ -1843,7 +1843,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   syncTheme();
 })();
 &lt;/script&gt;
-&lt;section id=&quot;support-landscape&quot;&gt;
+&lt;section id=&quot;support-landscape&quot; data-fit-viewport&gt;
   &lt;style&gt;
     #support-landscape { --s3-ink:light-dark(#192638,#e8eef6); --s3-paper:light-dark(#f5f7fa,#0b111b); --s3-card:light-dark(#ffffff,#131d2a); --s3-border:light-dark(#e1e7ee,#283548); --s3-muted:light-dark(#637286,#9aaabe); --s3-night:light-dark(#111d2c,#0d1725); --s3-stage-ink:#dce8f5; --s3-grid:#304458; --s3-blue:#9dbff2; --s3-pale:#344d79; --s3-cut:#f1cf85; color:var(--s3-ink); background:var(--s3-paper); font-family:Inter,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Arial,sans-serif; font-size:14px; line-height:1.5; color-scheme:light dark; padding:28px; box-sizing:border-box; }
     #support-landscape *, #support-landscape *::before, #support-landscape *::after { box-sizing:border-box; }
@@ -1895,6 +1895,46 @@ html&gt;body{padding:0}&lt;/style&gt;
     @media(max-width:540px) { #support-landscape { padding:18px; } #support-landscape h1 { font-size:25px; } #support-landscape .s3-brand { font-size:11px; } #support-landscape .s3-stats { gap:8px; } #support-landscape .s3-stat { padding:13px 10px; } #support-landscape .s3-stat-number { flex-wrap:wrap; gap:0 4px; } #support-landscape .s3-stat-number output { font-size:25px; } #support-landscape .s3-stat-label { font-size:11px; } #support-landscape .s3-stat-note { display:none; } #support-landscape .s3-stage { height:350px; } #support-landscape .s3-panel-head, #support-landscape .s3-scenario { padding:16px; } #support-landscape .s3-controls { gap:18px; } #support-landscape .s3-key { display:none; } #support-landscape .s3-selection { grid-column:1/-1; } }
     @media(max-width:400px) { #support-landscape .s3-stats { grid-template-columns:1fr 1fr; } #support-landscape .s3-stat:first-child { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; } #support-landscape .s3-stat:first-child .s3-stat-number { margin:0; min-height:0; } }
     @media(pointer:coarse) { #support-landscape .s3-control input { height:44px; } }
+    @media(min-width:600px) and (min-height:600px) {
+      #support-landscape[data-fit-viewport] { height:100dvh; display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto; padding:20px; }
+      #support-landscape[data-fit-viewport] .s3-brand { padding-bottom:12px; }
+      #support-landscape[data-fit-viewport] .s3-header { padding:18px 0; }
+      #support-landscape[data-fit-viewport] h1 { font-size:28px; }
+      #support-landscape[data-fit-viewport] .s3-subtitle { margin-top:6px; line-height:1.5; }
+      #support-landscape[data-fit-viewport] .s3-stats { margin-bottom:16px; }
+      #support-landscape[data-fit-viewport] .s3-stat { padding:12px 16px; }
+      #support-landscape[data-fit-viewport] .s3-stat-number { min-height:35px; margin:5px 0 3px; }
+      #support-landscape[data-fit-viewport] .s3-stat-number output { font-size:30px; }
+      #support-landscape[data-fit-viewport] .s3-panel { display:flex; flex-direction:column; min-height:0; }
+      #support-landscape[data-fit-viewport] .s3-panel-head { padding:12px 18px; flex:none; }
+      #support-landscape[data-fit-viewport] .s3-workspace { flex:1; min-height:0; }
+      #support-landscape[data-fit-viewport] .s3-chart-wrap { display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0; }
+      #support-landscape[data-fit-viewport] .s3-stage { height:100%; min-height:0; }
+      #support-landscape[data-fit-viewport] .s3-chart-meta { padding:0 16px 12px; gap:8px; }
+      #support-landscape[data-fit-viewport] .s3-scenario { padding:16px; gap:14px; min-height:0; }
+      #support-landscape[data-fit-viewport] .s3-controls { gap:18px; }
+      #support-landscape[data-fit-viewport] .s3-control-head { margin-bottom:9px; }
+      #support-landscape[data-fit-viewport] .s3-selection { padding-top:12px; }
+      #support-landscape[data-fit-viewport] .s3-key { padding-top:0; border:0; }
+      #support-landscape[data-fit-viewport] .s3-footer { margin-top:10px; }
+    }
+    @media(min-width:720px) and (min-height:600px) {
+      #support-landscape[data-fit-viewport] .s3-workspace { grid-template-columns:minmax(0,1fr) 214px; }
+      #support-landscape[data-fit-viewport] .s3-scenario { display:flex; flex-direction:column; }
+      #support-landscape[data-fit-viewport] .s3-controls { display:grid; grid-template-columns:1fr; }
+    }
+    @media(min-width:600px) and (max-width:719px) and (min-height:600px) {
+      #support-landscape[data-fit-viewport] .s3-workspace { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; }
+      #support-landscape[data-fit-viewport] .s3-scenario { display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; padding:12px 16px; }
+      #support-landscape[data-fit-viewport] .s3-scenario h3, #support-landscape[data-fit-viewport] .s3-key { display:none; }
+      #support-landscape[data-fit-viewport] .s3-controls { display:contents; }
+      #support-landscape[data-fit-viewport] .s3-selection { grid-column:1/-1; display:flex; align-items:center; gap:12px; padding-top:6px; }
+      #support-landscape[data-fit-viewport] .s3-selection output { margin:0; font-size:16px; }
+      #support-landscape[data-fit-viewport] .s3-selection .s3-stat-note { display:none; }
+    }
+    @media(min-width:600px) and (min-height:600px) and (max-height:800px) {
+      #support-landscape[data-fit-viewport] .s3-key { display:none; }
+    }
   &lt;/style&gt;
   &lt;div class=&quot;s3-brand&quot;&gt;&lt;span class=&quot;s3-brand-name&quot;&gt;Covariate Contributions&lt;/span&gt;&lt;span class=&quot;s3-eyebrow&quot;&gt;Research explorer&lt;/span&gt;&lt;/div&gt;
   &lt;div class=&quot;s3-header&quot;&gt;&lt;div&gt;&lt;h1&gt;Feasibility &amp;amp; minimum support&lt;/h1&gt;&lt;p class=&quot;s3-subtitle&quot;&gt;Explore how the number of available candidates and the target size determine success and the terms required.&lt;/p&gt;&lt;/div&gt;&lt;span class=&quot;s3-model&quot;&gt;Uniform candidates · B = 1&lt;/span&gt;&lt;/div&gt;
@@ -2051,6 +2091,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     resize();update();stage.dataset.ready=&#x27;true&#x27;;
   &lt;/script&gt;
 &lt;/section&gt;
+
 
 &lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
