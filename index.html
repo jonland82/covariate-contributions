@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f1e7">
-  <meta name="description" content="Research by J. R. Landers on exact sparse reproduction, minimum support, and independent random candidates. Papers, equations, and a reproducible 50,000-list experiment.">
+  <meta name="description" content="Research by J. R. Landers on exact sparse reproduction, minimum support, independent random candidates, and growing model width. Four papers, a 50,000-list experiment, and SHAP attribution studies.">
   <title>Covariate Contributions &mdash; Research by J. R. Landers</title>
   <script>
     window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]},
@@ -80,9 +80,9 @@
     .section-header { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:26px 0 21px; }
     .section-header p { margin:0; color:var(--muted); font-size:14px; font-style:italic; }
     h2.section-label { margin:0; }
-    .papers { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; padding-bottom:30px; }
+    .papers { display:grid; grid-template-columns:repeat(2,1fr); gap:28px; padding-bottom:30px; }
     .paper { display:flex; flex-direction:column; padding-right:28px; border-right:1px solid var(--rule); min-width:0; }
-    .paper:last-child { padding:0; border:0; }
+    .paper:nth-child(even) { padding-right:0; border-right:0; }
     .paper .meta { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.09em; }
     .paper h3 { font-size:22px; line-height:1.25; text-wrap:pretty; font-weight:500; letter-spacing:-.025em; margin:11px 0 12px; }
     .paper h3 a { text-decoration:none; }
@@ -112,7 +112,7 @@
   <header>
     <div class="topline"><span class="eyebrow">Exact reproduction &amp; minimum support</span><a class="repo-link" href="https://github.com/jonland82/covariate-contributions">GitHub repository</a></div>
     <div class="masthead"><p class="masthead-title">Covariate Contributions</p><p>A study in how much can be preserved with less.</p></div>
-    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 6, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
+    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 8, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
   </header>
   <main id="main">
     <section class="lead" aria-labelledby="lead-title">
@@ -143,7 +143,7 @@
       <div class="finding"><strong>3</strong><p>The universal lower bound for \(B=1\) and \(y=2.4\).</p></div>
     </div>
     <section id="papers" aria-labelledby="papers-title">
-      <div class="section-header"><h2 id="papers-title" class="section-label">The papers</h2><p>One question, three perspectives.</p></div>
+      <div class="section-header"><h2 id="papers-title" class="section-label">The papers</h2><p>One question, four perspectives.</p></div>
       <div class="papers">
         <article class="paper">
           <span class="meta">Theory &nbsp; / &nbsp; 3 pages</span>
@@ -167,6 +167,15 @@
           <a class="paper-link" href="papers/random_subset_support_note.pdf">Read the analysis &middot; PDF</a>
           <a class="paper-link associated-derivation" href="papers/conditional_mean_support_note.pdf" title="Exact Mean Minimum Support Among Feasible Lists">Associated derivation &middot; PDF</a>
           <a class="paper-link associated-derivation" href="explorers/support-landscape.html">Explore in 3D</a>
+        </article>
+        <article class="paper">
+          <span class="meta">Growing width &nbsp; / &nbsp; 4 pages</span>
+          <h3><a href="papers/support_width_note.pdf">Minimum Support Under Growing Width</a></h3>
+          <p>Selection explains the initial rise in support; stronger top candidates drive its eventual fall. In SHAP experiments, adding input features can instead spread credit more thinly and increase explanation size.</p>
+          <div class="math">\(\displaystyle m_N=\mathbb{E}[c^\star\mid F_N]\)</div>
+          <a class="paper-link" href="papers/support_width_note.pdf">Read the paper &middot; PDF</a>
+          <a class="paper-link associated-derivation" href="papers/support_width_note.tex">LaTeX source</a>
+          <a class="paper-link associated-derivation" href="experiments/support_width/shap_width/results/data/shape_table_y2.csv" download>Width diagnostic &middot; CSV</a>
         </article>
       </div>
     </section>

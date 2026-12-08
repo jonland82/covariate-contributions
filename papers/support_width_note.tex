@@ -61,7 +61,7 @@ The decay rate $-\log(1-\delta/r_0)$ jumps at every integer $\theta$. Integer ta
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{experiments/note_assets/fig_theory.pdf}
+\includegraphics[width=\linewidth]{experiments/support_width/results/note_assets/fig_theory.pdf}
 \caption{A: simulated excess $m_N-r_0$, 4,000 lists per cell, omitted below 40 feasible lists. The dashed line is the front $N=2\theta+1$. B: two cross-sections with the fluid approximation~\eqref{eq:fluid}; dotted lines mark $r_0$. C: exact tail $P(c^\star>r_0\mid F_N)$ (solid) and the main term of Proposition~\ref{prop:decay} (dashed).}\label{fig:theory}
 \end{figure}
 
@@ -78,7 +78,7 @@ We used three datasets, all bundled with scikit-learn or generated, with standar
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{experiments/note_assets/fig_shap.pdf}
+\includegraphics[width=\linewidth]{experiments/support_width/results/note_assets/fig_shap.pdf}
 \caption{Top: conditional mean minimum support at $y=2$ against model width; bands are $\pm1$ standard error across the 12 subsets. Bottom: per-feature attribution scale relative to $N=1$. Points with fewer than 30 feasible rows are omitted. Low-$N$ points on digits and independent data rest on low feasibility and are noisy.}\label{fig:shap}
 \end{figure}
 
@@ -86,7 +86,7 @@ We used three datasets, all bundled with scikit-learn or generated, with standar
 \centering\small
 \caption{Second-half diagnostic at $y=2$: change in $m$ and ratio of attribution scale between $N_{1/2}\approx N_{\max}/2$ and $N_{\max}$. Here $m$ falls where $s$ holds or grows and rises where $s$ shrinks. The same sign agreement holds at $y=1$ and $y=3$, for 27 of 27 cases.}\label{tab:shape}
 \vspace{2pt}
-\input{experiments/note_assets/shape_table.tex}
+\input{experiments/support_width/results/note_assets/shape_table.tex}
 \end{table}
 
 \paragraph{Results.}

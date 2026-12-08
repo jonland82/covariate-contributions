@@ -1,4 +1,4 @@
-"""Figures and table for the note. Usage: python make_note_assets.py (run from experiments/)."""
+"""Figures and table for the note. Run from any working directory."""
 import json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.colors import PowerNorm
@@ -6,10 +6,11 @@ from pathlib import Path
 BLUE, INK, GRAY, MUTED = "#1c4e80", "#111827", "#7c8795", "#687385"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.titlesize": 9, "axes.labelsize": 8})
-out = Path("note_assets"); out.mkdir(exist_ok=True)
+BASE = Path(__file__).resolve().parent
+out = BASE / "results/note_assets"; out.mkdir(parents=True, exist_ok=True)
 
 # ---------- Figure 1: theory ----------
-S = np.load("support_theory/results/support_surface.npz")
+S = np.load(BASE / "support_theory/results/support_surface.npz")
 th, Ns, M = S["thetas"], S["Ns"], S["mean"]
 r0 = np.floor(th + 1e-9) + 1
 fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.45), layout="constrained")
@@ -29,7 +30,7 @@ for t, ls in [(6.0, "-"), (12.0, "-")]:
 ax[1].plot([], [], color=GRAY, ls="--", lw=1, label="fluid limit")
 ax[1].set(xlabel="candidates $N$", ylabel=r"$m_N=E[c^\star\mid F_N]$", title="B. Ridge and fluid descent", xlim=(1, 120))
 ax[1].legend(frameon=False, fontsize=6.5)
-T = json.load(open("support_theory/results/tail_exact_vs_leading.json"))
+T = json.load(open(BASE / "support_theory/results/tail_exact_vs_leading.json"))
 cols = {"2.1": "#9ecae1", "2.4": "#4a89c2", "2.7": BLUE, "3.0": INK}
 for t, v in T.items():
     ax[2].semilogy(v["N"], v["exact"], color=cols[t], lw=1.3, label=fr"$\theta={t}$, $\delta={np.floor(float(t))+1-float(t):.1f}$")
@@ -39,7 +40,7 @@ ax[2].legend(frameon=False, fontsize=6.5, loc="lower left")
 fig.savefig(out / "fig_theory.pdf"); fig.savefig(out / "fig_theory.png", dpi=170); plt.close(fig)
 
 # ---------- Figure 2: SHAP width ----------
-df = pd.read_csv("shap_width/results/data/shap_width_runs.csv")
+df = pd.read_csv(BASE / "shap_width/results/data/shap_width_runs.csv")
 Y = 2
 def pooled(g):
     w = g[f"nfeas_{Y}"]; m = g[f"mean_c_{Y}"]
@@ -48,7 +49,7 @@ def pooled(g):
     per = m[ok]; se = per.std(ddof=1) / np.sqrt(len(per)) if len(per) > 2 and not np.isnan(mean) else np.nan
     return pd.Series(dict(mean=mean, se=se, phi=g["abs_phi"].mean(), feas=g[f"feas_{Y}"].mean(), nfeas=w.sum()))
 agg = df.groupby(["dataset", "model", "N"]).apply(pooled, include_groups=False).reset_index()
-agg.to_csv("shap_width/results/data/summary_y2.csv", index=False)
+agg.to_csv(BASE / "shap_width/results/data/summary_y2.csv", index=False)
 names = {"breast_cancer": "Breast cancer (30, correlated)", "digits_ge5": "Digits, label $\\geq5$ (61 pixels)",
          "independent60": "Independent signal (60)"}
 sty = {"logistic": dict(color=INK, ls="-", label="logistic (linear SHAP)"),
@@ -76,7 +77,7 @@ for d in names:
         k = a["mean"].idxmax()
         rows.append(dict(dataset=d, model=mdl, Npeak=int(a.N[k]), peak=a["mean"][k], Nh=int(h.N), mh=h["mean"],
                          Nmax=int(Nmax), final=last["mean"], drift=last.phi / h.phi, dm=last["mean"] - h["mean"]))
-tab = pd.DataFrame(rows); tab.to_csv("shap_width/results/data/shape_table_y2.csv", index=False); print(tab.round(3))
+tab = pd.DataFrame(rows); tab.to_csv(BASE / "shap_width/results/data/shape_table_y2.csv", index=False); print(tab.round(3))
 lab = {"breast_cancer": "Breast cancer", "digits_ge5": "Digits", "independent60": "Independent"}
 mlab = {"logistic": "Logistic", "xgb_fixed": "XGBoost, fixed", "xgb_scaled": "XGBoost, scaled"}
 with open(out / "shape_table.tex", "w") as f:

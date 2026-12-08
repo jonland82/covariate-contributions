@@ -17,6 +17,7 @@ PAPERS = (
     "feature_pruning_bridge",
     "random_subset_support_note",
     "conditional_mean_support_note",
+    "support_width_note",
 )
 
 

@@ -4,7 +4,7 @@
 
 We study the smallest subset of nonnegative values that can reproduce a fixed target exactly when their weights may be reassigned within [0, 1]. We characterize when this is possible and analyze how the required subset size changes as more candidate values become available.
 
-The site presents three papers, an associated derivation, and an interactive 3D explorer, and compares a 50,000-list experiment with exact population probabilities.
+The site presents four papers, an associated derivation, and an interactive 3D explorer. It compares a 50,000-list experiment with exact population probabilities and examines minimum support as model width grows using SHAP attributions.
 
 ## Featured papers
 
@@ -13,11 +13,11 @@ The site presents three papers, an associated derivation, and an interactive 3D 
 | Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | Establishes the capacity criterion, sharp lower bound, and optimal finite selection rule. | [PDF](papers/exact_sparsification.pdf) / [LaTeX](papers/exact_sparsification.tex) |
 | Understanding and Computing the Minimum Support c* | Explains the derivation and sorting algorithm with a worked example. | [PDF](papers/c_star_companion_note.pdf) / [LaTeX](papers/c_star_companion_note.tex) |
 | Minimum Support for Independent Random Candidates | Studies feasibility and conditional support as the number of independent candidates grows. | [PDF](papers/random_subset_support_note.pdf) / [LaTeX](papers/random_subset_support_note.tex) |
-| Minimum Support Under Growing Width | Explains the roles of selection, order statistics, and target slack, and examines how attribution scale affects minimum support in SHAP experiments. | [PDF](support-width-note/papers/support_width_note.pdf) / [LaTeX](support-width-note/papers/support_width_note.tex) |
+| Minimum Support Under Growing Width | Explains the roles of selection, order statistics, and target slack, and examines how attribution scale affects minimum support in SHAP experiments. | [PDF](papers/support_width_note.pdf) / [LaTeX](papers/support_width_note.tex) |
 
 Associated derivation: **Exact Mean Minimum Support Among Feasible Lists** ([PDF](papers/conditional_mean_support_note.pdf) / [LaTeX](papers/conditional_mean_support_note.tex)). This two-page note derives the conditional mean from feasibility and support-count probabilities, with an exact finite-sum formula for uniform candidates.
 
-The [growing-width companion package](support-width-note/README.md) contains the new paper's simulation code, SHAP experiments, recorded results, figures, and reproduction instructions.
+The [growing-width experiment](experiments/support_width/README.md) contains the paper's simulation code, SHAP experiments, recorded results, figures, and reproduction instructions. Model width here means the number of input features. Stable per-feature attribution sizes allow minimum support to fall at larger widths; shrinking attributions can instead make support rise.
 
 For nonnegative candidates and weights in `[0, 1]`, a selected set can reproduce target `y` exactly if and only if its unweighted sum is at least `y`. Minimum support `c*` is the fewest largest values whose sum reaches that threshold, and is at least `ceil(y/B)` when each value is bounded by `B`.
 
@@ -61,12 +61,19 @@ python experiments/random_subset_support/exact_support_theory.py
 
 The simulation writes the lists, outcomes, CSV summaries, and full-size figures. The asset script reads saved outcomes and creates the paper's figures and table. The exact-theory script computes population probabilities and compares them with the saved simulation. The website embeds the recorded data; refresh that embedded data when changing the simulation settings or results.
 
+For the growing-width paper, see the [full reproduction instructions](experiments/support_width/README.md). To rebuild its figures and table from recorded results without refitting models:
+
+```sh
+python -m pip install -r experiments/support_width/requirements.txt
+python experiments/support_width/make_note_assets.py
+```
+
 ## Build the featured papers
 
 Install a LaTeX distribution providing `pdflatex`, then run:
 
 ```sh
-python scripts/build_papers.py exact_sparsification c_star_companion_note random_subset_support_note conditional_mean_support_note
+python scripts/build_papers.py exact_sparsification c_star_companion_note random_subset_support_note conditional_mean_support_note support_width_note
 ```
 
 The helper compiles each paper twice to resolve cross-references. Finished PDFs and recorded results are versioned; LaTeX intermediates and Python caches are ignored.
