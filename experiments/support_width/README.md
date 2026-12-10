@@ -1,6 +1,6 @@
 # Minimum Support Under Growing Width
 
-Experiments for [Minimum Support Under Growing Width](../../papers/support_width_note.pdf): *order statistics, and what they predict for SHAP attributions* (J. R. Landers, December 7, 2026). The [LaTeX source](../../papers/support_width_note.tex) lives alongside the repository's other papers. Width means the number of input features in the fitted model.
+Experiments for [Minimum Support Under Growing Width](../../papers/support_width_note/support_width_note.pdf): *order statistics, and what they predict for SHAP attributions* (J. R. Landers, December 7, 2026). The [LaTeX source](../../papers/support_width_note/support_width_note.tex) lives alongside the repository's other papers. Width means the number of input features in the fitted model.
 
 ## Contents
 

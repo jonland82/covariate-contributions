@@ -6,16 +6,19 @@ We study the smallest subset of nonnegative values that can reproduce a fixed ta
 
 The site presents four papers, an associated derivation, and an interactive 3D explorer. It compares a 50,000-list experiment with exact population probabilities and examines minimum support as model width grows using SHAP attributions.
 
-## Featured papers
+## Papers
 
 | Paper | Summary | Read |
 | --- | --- | --- |
-| Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | Establishes the capacity criterion, sharp lower bound, and optimal finite selection rule. | [PDF](papers/exact_sparsification.pdf) / [LaTeX](papers/exact_sparsification.tex) |
-| Understanding and Computing the Minimum Support c* | Explains the derivation and sorting algorithm with a worked example. | [PDF](papers/c_star_companion_note.pdf) / [LaTeX](papers/c_star_companion_note.tex) |
-| Minimum Support for Independent Random Candidates | Studies feasibility and conditional support as the number of independent candidates grows. | [PDF](papers/random_subset_support_note.pdf) / [LaTeX](papers/random_subset_support_note.tex) |
-| Minimum Support Under Growing Width | Explains the roles of selection, order statistics, and target slack, and examines how attribution scale affects minimum support in SHAP experiments. | [PDF](papers/support_width_note.pdf) / [LaTeX](papers/support_width_note.tex) |
+| Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums | Establishes the capacity criterion, sharp lower bound, and optimal finite selection rule. | [PDF](papers/exact_sparsification/exact_sparsification.pdf) / [LaTeX](papers/exact_sparsification/exact_sparsification.tex) |
+| Understanding and Computing the Minimum Support c* | Explains the derivation and sorting algorithm with a worked example. | [PDF](papers/c_star_companion_note/c_star_companion_note.pdf) / [LaTeX](papers/c_star_companion_note/c_star_companion_note.tex) |
+| Minimum Support for Independent Random Candidates | Studies feasibility and conditional support as the number of independent candidates grows. | [PDF](papers/random_subset_support_note/random_subset_support_note.pdf) / [LaTeX](papers/random_subset_support_note/random_subset_support_note.tex) |
+| Minimum Support Under Growing Width | Explains the roles of selection, order statistics, and target slack, and examines how attribution scale affects minimum support in SHAP experiments. | [PDF](papers/support_width_note/support_width_note.pdf) / [LaTeX](papers/support_width_note/support_width_note.tex) |
+| Local Attribution Support and Global Predictor Width | Connects local support and participation frequencies to global reconstruction, with impossibility, robustness, and finite-sample guarantees. | [PDF](papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf) / [LaTeX](papers/from_local_support_to_feature_count/from_local_support_to_feature_count.tex) |
+| Why Local Minimum Support Can Be Much Smaller than Global Predictor Width | Provides the working derivation and population controls for the local-to-global support gap. | [PDF](papers/local_global_support_gap/local_global_support_gap.pdf) / [LaTeX](papers/local_global_support_gap/local_global_support_gap.tex) |
+| Scalar Capacity and Feature Pruning | Examines how scalar reproduction relates to feature pruning. | [PDF](papers/feature_pruning_bridge/feature_pruning_bridge.pdf) / [LaTeX](papers/feature_pruning_bridge/feature_pruning_bridge.tex) |
 
-Associated derivation: **Exact Mean Minimum Support Among Feasible Lists** ([PDF](papers/conditional_mean_support_note.pdf) / [LaTeX](papers/conditional_mean_support_note.tex)). This two-page note derives the conditional mean from feasibility and support-count probabilities, with an exact finite-sum formula for uniform candidates.
+Associated derivation: **Exact Mean Minimum Support Among Feasible Lists** ([PDF](papers/conditional_mean_support_note/conditional_mean_support_note.pdf) / [LaTeX](papers/conditional_mean_support_note/conditional_mean_support_note.tex)). This two-page note derives the conditional mean from feasibility and support-count probabilities, with an exact finite-sum formula for uniform candidates.
 
 The [growing-width experiment](experiments/support_width/README.md) contains the paper's simulation code, SHAP experiments, recorded results, figures, and reproduction instructions. Model width here means the number of input features. Stable per-feature attribution sizes allow minimum support to fall at larger widths; shrinking attributions can instead make support rise.
 
@@ -68,15 +71,15 @@ python -m pip install -r experiments/support_width/requirements.txt
 python experiments/support_width/make_note_assets.py
 ```
 
-## Build the featured papers
+## Build the papers
 
 Install a LaTeX distribution providing `pdflatex`, then run:
 
 ```sh
-python scripts/build_papers.py exact_sparsification c_star_companion_note random_subset_support_note conditional_mean_support_note support_width_note
+python scripts/build_papers.py
 ```
 
-The helper compiles each paper twice to resolve cross-references. Finished PDFs and recorded results are versioned; LaTeX intermediates and Python caches are ignored.
+Each manuscript has its own folder under papers/, containing its LaTeX source and PDF. The helper compiles each paper twice to resolve cross-references. Pass manuscript stems to build selected papers. Finished PDFs and recorded results are versioned; LaTeX intermediates and Python caches are ignored.
 
 ## GitHub Pages
 

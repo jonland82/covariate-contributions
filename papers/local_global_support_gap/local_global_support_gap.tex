@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Why Local Minimum Support Can Be Much Smaller\\than Global Predictor Width}
+\author{Working derivation}
+\date{December 9, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Local attribution support and global feature sufficiency solve different selection
+problems. We give an exact global objective for independent linear predictors and
+prove separations using bounded, identically distributed inputs. At fixed
+per-feature scale the conditional mean local support tends to a constant while
+the optimal global width is linear in the ambient dimension. Normalizing the
+predictor to variance one still leaves a square-root separation. Exchangeability
+explains the associated lack of feature reuse. Participation frequencies also
+yield bounds for covering local explanations with a shared subset, although these
+are not guarantees for reconstructing the predictor.
+\end{abstract}
+
+\section{Two quantities and their different requirements}
+Fix a trained real-valued predictor $f$; for a classifier this can be its logit.
+An additive attribution is $f(x)=\phi_0+\sum_{j=1}^N\phi_j(x)$.
+For a fixed positive target $y$, let $a_j(x)=\max\{\phi_j(x),0\}$,
+$F=\{\sum_j a_j(X)\ge y\}$, and
+\[
+c^\star(x;y)=\min\{|S|:\sum_{j\in S}a_j(x)\ge y\},\qquad
+m_N(y)=\E[c^\star(X;y)\mid F].
+\]
+Selected terms may be reweighted in $[0,1]$ to reach $y$ exactly. The set $S$
+and its weights may change with $x$. The global reconstruction objective is
+\[
+\delta(J)=\inf_g\E[(f(X)-g(X_J))^2],\qquad
+k_\varepsilon=\min\{|J|:\delta(J)\le\varepsilon\Var(f(X))\},
+\quad 0\le\varepsilon<1.
+\]
+Here $J$ is one shared set, $g$ may be any measurable real-valued predictor,
+and error is evaluated on the whole input distribution. Local reproduction of
+positive attribution mass is not a restriction of $g$ nor an error bound for it.
+The target $y$ is in output units; $\varepsilon$ is a dimensionless relative MSE.
+
+\section{The exact global objective for independent linear predictors}
+\begin{theorem}\label{thm:global}
+Let $X_j$ be independent, centered variables of finite variance, and
+$f(X)=b+\sum_j\beta_jX_j$, with $V=\sum_j\beta_j^2\Var(X_j)>0$.
+Put $v_j=\beta_j^2\Var(X_j)$. Then
+\[
+\boxed{\delta(J)=\sum_{j\notin J}v_j.}
+\]
+Consequently, $k_\varepsilon$ is the fewest largest $v_j$ whose sum is at least
+$(1-\varepsilon)V$. If all $v_j$ are equal and positive,
+\[
+\boxed{k_\varepsilon=\lceil(1-\varepsilon)N\rceil.}
+\]
+\end{theorem}
+\begin{proof}
+The optimal squared-error predictor is
+$\E[f(X)\mid X_J]=b+\sum_{j\in J}\beta_jX_j$.
+The residual is a sum of independent centered omitted terms, so its second
+moment is the sum of their variances. Sorting solves the resulting selection
+problem. This permits arbitrary reconstruction $g$, not only linear regression.
+\end{proof}
+
+For unequal energies, the energy participation index
+$D_v=(\sum_jv_j)^2/\sum_jv_j^2$ gives the further necessary count
+\[
+k_\varepsilon\ge\left\lceil(1-\varepsilon)^2D_v\right\rceil.
+\]
+Indeed, retained energy is at most $\sqrt{|J|\sum_jv_j^2}$ by Cauchy--Schwarz.
+This energy index differs from the local selection index below.
+
+\begin{corollary}[An exact elementary separation]\label{cor:signs}
+Let $X_j$ be independent equiprobable signs in $\{-1,1\}$ and
+$f_N=a_N\sum_jX_j$. Then the positive attribution candidates are either zero
+or $a_N$. Whenever feasible,
+\[
+c^\star(X;y)=\lceil y/a_N\rceil,\qquad
+m_N(y)=\lceil y/a_N\rceil,
+\]
+provided $\lceil y/a_N\rceil\le N$. Feasibility probability is
+$\Pp\{\operatorname{Bin}(N,1/2)\ge\lceil y/a_N\rceil\}$.
+Yet $k_\varepsilon=\lceil(1-\varepsilon)N\rceil$.
+In particular, $a_N=1,y=1$ gives $m_N=1$ at every width, so $m$ alone
+cannot give an upper bound on global width independent of $N$.
+Taking $a_N=N^{-1/2}$ keeps output variance exactly one and gives the exact
+local count $\lceil y\sqrt N\rceil$ versus the same linear global count.
+\end{corollary}
+\begin{proof}
+Each selected positive term has capacity $a_N$, so the displayed count is both
+necessary and sufficient. The global count follows from Theorem~\ref{thm:global}.
+Local sets are nonunique here; their participation frequencies depend on how
+ties are resolved. The continuous example below avoids this ambiguity.
+\end{proof}
+
+\section{A bounded separation, including constant output variance}
+Let $X_j\overset{\mathrm{iid}}\sim\mathrm{Uniform}[-1,1]$ and
+\[
+f_N(X)=a_N\sum_{j=1}^NX_j,\qquad a_N>0.
+\]
+The independent-input additive attributions are $\phi_j=a_NX_j$, with baseline
+zero; positive candidates lie in $[0,a_N]$. Write $\theta_N=y/a_N$.
+All feature energies equal $a_N^2/3$, so Theorem~\ref{thm:global} always gives
+$k_\varepsilon=\lceil(1-\varepsilon)N\rceil$.
+
+\begin{theorem}\label{thm:separation}
+For the preceding family and fixed $y>0$:
+\begin{enumerate}
+\item If $a_N=a$ is fixed and $r_0=\lfloor y/a\rfloor+1$, then feasibility
+ tends to one and $m_N(y)\to r_0$, exponentially up to polynomial factors.
+ In particular, $k_\varepsilon/m_N(y)\sim(1-\varepsilon)N/r_0$.
+\item If $\theta_N\to\infty$ and $\theta_N=o(N)$, then feasibility tends to one and
+ $m_N(y)\sim\theta_N$.
+\item In particular, if $a_N=\sqrt{3/N}$, then $\Var(f_N)=1$ and
+\[
+\boxed{m_N(y)\sim y\sqrt{N/3},\qquad
+\frac{k_\varepsilon}{m_N(y)}\sim
+\frac{(1-\varepsilon)\sqrt{3N}}{y}.}
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For part 1, choose $u$ with $\theta/r_0<u<1$, where $\theta=y/a$.
+The number $Z_N$ of coordinates at least $u$ is
+$\operatorname{Bin}(N,p)$ with $p=(1-u)/2>0$.
+If $Z_N\ge r_0$, those $r_0$ terms reach the target. Fewer than $r_0$
+terms cannot reach it almost surely, including at integer $\theta$ because
+an endpoint value has probability zero. Thus, writing $q_N=\Pp(F)$,
+\[
+0\le m_N-r_0\le
+\frac{(N-r_0)\Pp(Z_N<r_0)}{q_N},\qquad
+q_N\ge1-\Pp(Z_N<r_0).
+\]
+The binomial lower tail is $O(N^{r_0-1}(1-p)^N)$.
+
+For part 2 fix $\eta\in(0,1)$ and count coordinates at least $1-\eta$.
+Now $Z_N\sim\operatorname{Bin}(N,\eta/2)$.
+Set $r_N=\lceil\theta_N/(1-\eta)\rceil=o(N)$.
+On $\{Z_N\ge r_N\}$, the target is feasible with at most $r_N$ terms.
+For sufficiently large $N$, $r_N\le N\eta/4$, and
+\[
+\Pp(Z_N<r_N)\le \Pp(Z_N<N\eta/4)\le e^{-\eta N/16}.
+\]
+The last inequality follows from the elementary binomial Chernoff bound
+$\Pp(Z\le\mu/2)\le e^{-\mu/8}$; it can also be obtained directly by applying
+Markov's inequality to $e^{-tZ}$.
+Every selected candidate is at most $a_N$, so $c^\star\ge\theta_N$.
+Also $c^\star\le N$ on $F$. Consequently,
+\[
+\theta_N\le m_N\le r_N+
+\frac{N e^{-\eta N/16}}{1-e^{-\eta N/16}}.
+\]
+Dividing by $\theta_N$ gives a lower limit of at least one and an upper limit
+of at most $(1-\eta)^{-1}$. Letting $\eta\downarrow0$ proves the assertion.
+Part 3 substitutes $a_N=\sqrt{3/N}$.
+\end{proof}
+
+The first separation partly reflects a growing output variance, while the third
+does not: the target, output variance, and relative global error tolerance all
+stay fixed. Both quantities refer to a frozen predictor at each width, with
+feasibility tending to one. The gap therefore cannot be explained solely by
+conditioning on rare feasible cases or by growth in output scale.
+For $a_N=cN^{-\gamma}$, $0<\gamma<1$, part 2 gives
+$m_N\sim(y/c)N^\gamma$ while $k_\varepsilon$ remains linear in $N$.
+At scales of order $1/N$, part 2 no longer applies; feasibility itself may become
+the limiting constraint, as suggested by the dilution mechanism in the growing-width note.
+
+\begin{corollary}[Sharing a local-capacity subset is still weaker than global reconstruction]
+Under part 2 of Theorem~\ref{thm:separation}, fix $\eta\in(0,1)$ and define
+\[
+\ell_\eta=\min\{|J|:\Pp(\sum_{j\in J}a_j(X)\ge y\mid F)\ge1-\eta\}.
+\]
+Then $\ell_\eta\sim4\theta_N$. In particular, for the variance-one family,
+\[
+m_N\sim y\sqrt{N/3},\qquad
+\ell_\eta\sim4y\sqrt{N/3},\qquad
+k_\varepsilon\sim(1-\varepsilon)N.
+\]
+\end{corollary}
+\begin{proof}
+For every fixed $J$ of size $k$, its normalized local capacity is a sum of $k$
+iid $X_j^+$, with mean $k/4$ and variance $5k/48$.
+If $k/\theta_N\to c<4$, Chebyshev's inequality gives success probability tending
+to zero; if $c>4$, it gives success probability tending to one. Full feasibility
+tends to one, so conditioning on $F$ leaves these limits unchanged.
+All sets of the same size have the same capacity distribution, and this
+distribution increases stochastically in $k$. These observations bracket
+$\ell_\eta/\theta_N$ between arbitrarily close constants below and above four.
+\end{proof}
+This separates three issues. Per-observation adaptation gains the largest values;
+a shared local-capacity pool pays an asymptotic factor four in this example;
+reconstructing the whole output is harder still. Rotating identities alone
+therefore do not fully explain the local-to-global gap.
+
+\section{Feature reuse and shared local coverage}
+Fix any model and $\Pp(F)>0$. Choose a minimum-support set $S(X)$ on each
+feasible observation and define conditional participation frequencies
+\[
+p_j=\Pp(j\in S(X)\mid F),\qquad m=\sum_jp_j,\qquad
+D=\frac{m^2}{\sum_jp_j^2}.
+\]
+For two independent draws from the conditional feasible population,
+\[
+\E|S(X)\cap S(X')|=\sum_jp_j^2=\frac{m^2}{D},\qquad m\le D\le N.
+\]
+Thus $D$ measures how broadly the local selections are distributed, rather than
+the size of the literal union. The ratio $m/D$ is the ratio of expected
+intersection size to expected support size; it is not mean Jaccard overlap.
+
+\begin{proposition}[Exchangeable supports use the full effective pool]
+If the candidate distribution and feasibility event are permutation invariant,
+and selection is permutation equivariant almost surely, then
+\[
+\boxed{p_j=m/N,\qquad D=N,\qquad
+\E|S(X)\cap S(X')|=m^2/N.}
+\]
+\end{proposition}
+\begin{proof}
+All $p_j$ are equal by symmetry; summing them gives $m$.
+\end{proof}
+The continuous positive candidates of Theorem~\ref{thm:separation} have no relevant
+ties, so largest-first selection has this property. Local support may be tiny
+while the effective pool is the entire ambient feature set.
+
+\begin{proposition}[Two bounds for a shared subset]\label{prop:coverage}
+For a shared set $J$, define its selection-event coverage
+$\alpha(J)=\sum_{j\in J}p_j/m$ and its retained local capacity
+$C_J(X)=\sum_{j\in J}a_j(X)$.
+\begin{enumerate}
+\item If $\alpha(J)\ge\alpha$, then
+ $|J|\ge\lceil\alpha^2D\rceil$. Under exchangeability this strengthens to the exact
+ selection-event requirement $|J|\ge\lceil\alpha N\rceil$.
+\item For any $J$,
+\[
+\boxed{\Pp(C_J(X)<y\mid F)\le
+\Pp(S(X)\not\subseteq J\mid F)\le
+\sum_{j\notin J}p_j=m(1-\alpha(J)).}
+\]
+In particular, omitting participation mass at most $\eta$ guarantees local
+target reproduction on at least $1-\eta$ of feasible observations.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For part 1, $\alpha m\le\sum_{j\in J}p_j\le
+\sqrt{|J|\sum_jp_j^2}$ by Cauchy--Schwarz.
+Under exchangeability $\alpha(J)=|J|/N$.
+For part 2, if $S(X)\subseteq J$, the set $J$ has enough capacity.
+A union bound over omitted selected features gives the second inequality.
+\end{proof}
+The first bound is necessary for covering selection events, not for global
+prediction fidelity; the second is sufficient for local capacity coverage, not
+for small global prediction error. Neither can be transferred to $\delta(J)$
+without further assumptions relating attribution events to output energy.
+
+\section{A universal formula for fitted predictors}
+Fix any square-integrable fitted predictor $f$, a joint input law, and
+$V=\Var(f(X))>0$. For a coordinate subset $J$ define
+$v(J)=\Var(\E[f(X)\mid X_J])/V$. Then for dependent or independent inputs,
+including arbitrary nonlinear interactions,
+\[
+\boxed{k_\varepsilon=\min\{k:\max_{|J|=k} v(J)\ge1-\varepsilon\}.}
+\]
+Indeed, conditional expectation minimizes squared loss over functions of $X_J$,
+and total variance gives $\delta(J)=V(1-v(J))$. Under independent inputs
+the orthogonal functional ANOVA expansion $f=\sum_T f_T(X_T)$ gives
+$Vv(J)=\sum_{\varnothing\ne T\subseteq J}\E f_T^2$: conditioning removes each
+term with an omitted coordinate because each component is centered in every
+active argument. Thus complete interaction terms determine retained variance.
+
+Even the joint law of all positive attributions need not determine this width.
+For independent inputs let $f=\sum_j h_j(X_j)$ with centered summands.
+Independently at each coordinate let the summand equal $+1$ with probability
+one half and otherwise equal $-W_j$, where $W_j>0$ has mean one.
+The additive SHAP values are the summands. Their positive parts are iid fair
+zero-one variables for every choice of $W_j$. Hence the entire local capacity
+problem, at every target and with the same tie rule, has the same law.
+If all $W_j=1$, global width is $\lceil(1-\varepsilon)N\rceil$.
+Instead keep $W_2,\ldots,W_N=1$ and give $W_1$ a sufficiently large finite
+second moment. This is possible with two positive values of mean one.
+Coordinate one then carries at least $1-\varepsilon$ of total variance,
+giving $k_\varepsilon=1$ for any fixed $0<\varepsilon<1$.
+Both constructions can use the same iid uniform inputs by realizing the
+summands as step functions. Therefore a universal formula requires information
+beyond the positive attribution process, even for additive nonlinear predictors.
+
+\section{What this explains, and what remains open}
+The local problem buys capacity from the largest realized positive contributions;
+it does not pay for the identities of features that supply them on different
+observations. Global reconstruction must also preserve output variation carried
+by omitted features, including weak and negative contributions.
+For independent linear predictors that variation is exactly their omitted energy.
+
+Feature reuse distinguishes a small recurring explanatory core from a small
+per-observation selection drawn from many coordinates. It adds information beyond
+mean support, but participation is not energy: correlations can make selected
+features substitutable, while many rarely selected weak effects can carry substantial
+total energy. These mechanisms explain why the empirical participation index is
+informative without being an estimator or bound for optimal global width.
+
+The accompanying check script tests the bounded separation at fixed and normalized
+scale, the exact energy objective, and the shared-coverage inequalities on the
+recorded feature-reuse experiment. A useful next theorem would relate participation
+and energy under explicit assumptions on attribution tails and input dependence;
+the present results establish no such general relation.
+\end{document}

@@ -1,6 +1,6 @@
 # Independent-candidate minimum-support experiment
 
-The standalone report is [Minimum Support for Independent Random Candidates](../../papers/random_subset_support_note.pdf), by **J. R. Landers**. The directory and source filenames retain their historical names.
+The standalone report is [Minimum Support for Independent Random Candidates](../../papers/random_subset_support_note/random_subset_support_note.pdf), by **J. R. Landers**. The directory and source filenames retain their historical names.
 
 ## Reproduce
 

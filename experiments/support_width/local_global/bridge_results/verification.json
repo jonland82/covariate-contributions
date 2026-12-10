@@ -1,0 +1,106 @@
+{
+  "seed": 20261210,
+  "pilot": 300000,
+  "replicates": 30,
+  "target": 0.5,
+  "scales": [
+    0.69610510003415,
+    0.5009768673976116,
+    0.360545873971059,
+    0.25947969995665016,
+    0.18674382249343874,
+    0.13439685356999814,
+    0.09672349001076139,
+    0.06961051000341502
+  ],
+  "direction": [
+    0.2,
+    0.38571428571428573,
+    0.5714285714285714,
+    0.7571428571428571,
+    0.9428571428571428,
+    1.1285714285714286,
+    1.3142857142857143,
+    1.5
+  ],
+  "q0_pilot": [
+    0.3267,
+    0.2537,
+    0.19000666666666666,
+    0.13825666666666667,
+    0.09876666666666667,
+    0.06813,
+    0.04564666666666667,
+    0.03079
+  ],
+  "pilot_radius": 0.003281632768494396,
+  "gap_lower": 0.0451867344630112,
+  "analytic_risk_checks": [
+    {
+      "kind": "shape",
+      "subset": [
+        0,
+        1,
+        2
+      ],
+      "exact": 0.17754697700180988,
+      "sampled": 0.17828254282039888
+    },
+    {
+      "kind": "shape",
+      "subset": [
+        5,
+        6,
+        7
+      ],
+      "exact": 1.0284929265237253,
+      "sampled": 1.0306521451756203
+    },
+    {
+      "kind": "shape",
+      "subset": [
+        0,
+        3,
+        7
+      ],
+      "exact": 0.4972456446917073,
+      "sampled": 0.4973581700956416
+    },
+    {
+      "kind": "interaction",
+      "subset": [
+        0,
+        1,
+        2
+      ],
+      "exact": 0.4944665408013671,
+      "sampled": 0.49749348897482815
+    },
+    {
+      "kind": "interaction",
+      "subset": [
+        5,
+        6,
+        7
+      ],
+      "exact": 1.327736429127687,
+      "sampled": 1.3270465461689787
+    },
+    {
+      "kind": "interaction",
+      "subset": [
+        0,
+        3,
+        7
+      ],
+      "exact": 0.4432623519139172,
+      "sampled": 0.44346777329357095
+    }
+  ],
+  "all_trial_bounds_hold": true,
+  "note": "Pilot-based bounds have additional pilot uncertainty; simultaneous levels require a further union correction.",
+  "stopping_trials": 90,
+  "stopping_tolerance": 0.1,
+  "all_stopping_certificates_hold": true,
+  "confidence_note": "Sampling radius uses alpha=.05; pilot allowances are additional. Repeated settings share Gaussian draws. Bounds are pointwise, not simultaneous over the experiment grid."
+}

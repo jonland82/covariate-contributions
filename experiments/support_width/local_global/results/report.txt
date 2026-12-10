@@ -1,0 +1,94 @@
+LOCAL ATTRIBUTION SUPPORT VERSUS GLOBAL RECONSTRUCTION WIDTH
+
+81 reference fits: three datasets, three models, three feature widths, three stratified splits.
+60/20/20 train/validation/test. All preprocessing and feature rankings fit on training only.
+Reference models fit labels; reduced models fit reference training logits (distillation).
+Select smallest passing k using validation only; report fidelity on untouched test data.
+Normalized MSE = MSE(reference logit, reduced logit) / variance(reference logit).
+The 5% tolerance means a target normalized logit MSE of 0.05, not 95% classification accuracy.
+Width is the smallest tested candidate passing validation, not the combinatorial optimum.
+At full width reuse the reference exactly. This guarantees a feasible endpoint.
+
+FULL-WIDTH REFERENCE MODELS: TARGET y=2, GLOBAL TOLERANCE 0.05
+      dataset      model  N       m   m_sd  feasibility  k_mean  k_min  k_max   k_sd  test_nmse_mean  test_pass_fraction  jaccard  effective_features  reference_accuracy
+breast_cancer   logistic 30  3.0252 0.1366       0.8129  5.6667      5      6 0.5774          0.0183              1.0000   0.1659             12.8647              0.9708
+breast_cancer  xgb_fixed 30  2.4087 0.0577       0.7368  4.3333      3      6 1.5275          0.0425              0.6667   0.4474              5.0785              0.9561
+breast_cancer xgb_scaled 30  2.3613 0.1031       0.8012  5.0000      3      8 2.6458          0.0463              0.6667   0.3978              5.6554              0.9561
+   digits_ge5   logistic 61  2.0361 0.0376       1.0000 31.3333     24     40 8.0829          0.0318              1.0000   0.1390             11.0104              0.9028
+   digits_ge5  xgb_fixed 61  5.0205 0.0924       0.8565 16.6667     16     18 1.1547          0.0411              1.0000   0.1480             22.4702              0.9657
+   digits_ge5 xgb_scaled 61  2.6316 0.1823       0.9954 21.3333     20     24 2.3094          0.0377              1.0000   0.1263             15.9241              0.9667
+independent60   logistic 60  3.3317 0.0964       1.0000 60.0000     60     60 0.0000          0.0000              1.0000   0.0410             48.1215              0.8228
+independent60  xgb_fixed 60 10.0278 0.0805       0.9794 60.0000     60     60 0.0000          0.0000              1.0000   0.1193             47.9280              0.7417
+independent60 xgb_scaled 60  2.1011 0.0106       1.0000 60.0000     60     60 0.0000          0.0000              1.0000   0.0551             26.8193              0.7844
+
+VALIDATION-SELECTED WIDTH: TEST PASS RATE BY TOLERANCE (all 81 references)
+         test_pass  test_nmse        k
+epsilon
+0.01        0.8519     0.0038  24.8025
+0.05        0.8765     0.0266  17.3210
+0.10        0.8148     0.0603  14.8519
+0.25        0.8765     0.1875  11.0617
+
+FULL-WIDTH LOCAL SUPPORT SENSITIVITY TO THE ATTRIBUTION TARGET
+target                      1.0     2.0     3.0  rho0.5  rho0.8  rho0.95
+dataset       model
+breast_cancer logistic    1.775   3.025   4.263   4.339   8.453   12.266
+              xgb_fixed   1.372   2.409   3.545   3.155   6.222    9.974
+              xgb_scaled  1.461   2.361   3.191   3.348   6.760   10.529
+digits_ge5    logistic    1.104   2.036   3.035   4.706  10.755   17.786
+              xgb_fixed   2.499   5.021   6.556   4.387   9.931   16.908
+              xgb_scaled  1.372   2.632   4.109   5.169  11.337   17.925
+independent60 logistic    1.811   3.332   5.251   7.656  15.663   23.134
+              xgb_fixed   4.000  10.028  17.727   7.100  14.866   22.256
+              xgb_scaled  1.059   2.101   3.141   7.901  15.572   22.766
+
+RECONSTRUCTION USING A FEATURE BUDGET ceil(validation m(y=2))
+                          budget  test_local_m  test_nmse
+dataset       model
+breast_cancer logistic    2.8889        2.3709     0.0690
+              xgb_fixed   2.4444        1.9279     0.1176
+              xgb_scaled  2.4444        1.8228     0.1404
+digits_ge5    logistic    3.2500        2.8143     0.4157
+              xgb_fixed   4.3333        3.7233     0.2980
+              xgb_scaled  3.0000        2.4440     0.5109
+independent60 logistic    5.6667        5.4180     0.5830
+              xgb_fixed   7.6667        7.3115     0.6323
+              xgb_scaled  3.8889        3.3140     0.7418
+
+EXACT POPULATION CHECK: INDEPENDENT GAUSSIAN INPUTS, FROZEN LOGISTIC REFERENCE
+For f(X)=b+beta^T X with independent standard Gaussian X, the optimal g_S is the
+conditional mean; its MSE is sum(beta_j^2 for omitted j). Thus sorting beta_j^2 gives
+the true optimal global population width, without restricting g_S to linear functions.
+              mean  min  max
+N  epsilon
+8  0.01      8.000    8    8
+   0.05      7.667    7    8
+   0.10      6.667    6    7
+   0.25      5.333    5    6
+30 0.01     29.333   29   30
+   0.05     26.333   26   27
+   0.10     24.333   24   25
+   0.25     18.333   18   19
+60 0.01     58.333   58   59
+   0.05     53.667   53   54
+   0.10     49.333   49   50
+   0.25     37.667   37   39
+
+DESCRIPTIVE SPEARMAN CORRELATIONS (split-averaged cells; no independence/p-value claim)
+ epsilon target      scope              proxy  normalized  cells  spearman
+    0.05    2.0 all_widths                  m       False     23    0.6336
+    0.05    2.0 all_widths                  m        True     23    0.2209
+    0.05    2.0 all_widths effective_features       False     23    0.8731
+    0.05    2.0 all_widths effective_features        True     23    0.7405
+    0.05    2.0 full_width                  m       False      9    0.1695
+    0.05    2.0 full_width                  m        True      9   -0.2712
+    0.05    2.0 full_width effective_features       False      9    0.8645
+    0.05    2.0 full_width effective_features        True      9    0.7459
+
+LIMITATIONS
+- Three overlapping random splits are a robustness check, not independent datasets.
+- Only three feature widths and three ranking paths per reference are searched.
+- Finite-sample validation selection can miss the target on test; pass rates are reported.
+- Local support uses positive contributions for a fixed target; fidelity measures the whole signed output.
+- Reconstructing the teacher is different from optimizing predictive error against true labels.
+- Gaussian exact population widths use the known synthetic input distribution and frozen fitted coefficients.

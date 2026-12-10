@@ -1,0 +1,22 @@
+{
+  "reference_cases": 81,
+  "reconstruction_candidates": 4593,
+  "selected_tolerances": 324,
+  "checks": [
+    "SHAP additivity checked during every fit",
+    "local support bounds and feasibility",
+    "full-width reconstruction is exact",
+    "validation selects smallest passing tested width",
+    "test errors match selected candidates",
+    "local feature budgets respected"
+  ],
+  "gaussian_oracle_monte_carlo": {
+    "seed": 17,
+    "N": 60,
+    "samples": 100000,
+    "oracle_k_at_005": 54,
+    "analytic_mse": 0.3324286241207614,
+    "measured_mse": 0.3329896291619183,
+    "relative_discrepancy": 0.0016875954729853593
+  }
+}

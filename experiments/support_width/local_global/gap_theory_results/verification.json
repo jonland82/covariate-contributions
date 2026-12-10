@@ -1,0 +1,33 @@
+{
+  "seed": 20261209,
+  "repetitions": 5000,
+  "target": 2.4,
+  "uniform_input": "iid Uniform[-1,1]",
+  "Ns": [
+    30,
+    60,
+    100,
+    300,
+    1000,
+    3000,
+    10000
+  ],
+  "scales": {
+    "fixed_scale": "1",
+    "variance_one": "sqrt(3/N)"
+  },
+  "recorded_shared_subset_checks": 554,
+  "inequalities": [
+    "capacity failure <= support-containment failure <= omitted participation mass",
+    "shared subset size >= event coverage squared times effective pool"
+  ],
+  "note": "Shared-local widths are Monte Carlo quantiles for a fixed prefix; global widths are exact population values.",
+  "sign_input_control": {
+    "N": 10000,
+    "target": 2.4,
+    "output_variance": 1,
+    "exact_local_support": 240,
+    "binomial_shared_95_width": 517,
+    "exact_global_005_width": 9500
+  }
+}

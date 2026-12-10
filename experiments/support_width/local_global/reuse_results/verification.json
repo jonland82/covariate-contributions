@@ -1,0 +1,13 @@
+{
+  "reference_cases": 81,
+  "metric_populations": 1701,
+  "feature_frequencies": 47250,
+  "checks": [
+    "Reference refits match saved variance and fixed-target local statistics",
+    "Frequency sums recover mean support",
+    "Concentration formulas recover effective pools",
+    "Shared-subset capacity is monotone, zero at empty set, one at full set"
+  ],
+  "training_only_rankings": true,
+  "test_rows_used_for_ranking": false
+}

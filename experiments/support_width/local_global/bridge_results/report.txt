@@ -1,0 +1,16 @@
+Population stress tests for local-support frequency ranking
+960 ranking trials, including duplicated unperturbed controls across the two families.
+30 replicates per setting, with common random numbers across perturbations.
+Reference pilot uses 300000 rows. All prediction errors are analytic population errors.
+Eight features, top-three subset, local target 0.5.
+Unperturbed recovery: 26/30 at n=128, 30/30 at n=512.
+At n=2048 all shape perturbations recovered an optimal set in all runs.
+At interaction strength 0.6, recovery was 0/30 for every n.
+At n=8192 the mean excess MSE at interaction strength 0.6 was 0.234852.
+Perturbation bounds covered all trials but were often vacuous.
+90 stopping trials, tolerance 0.1, known Gaussian coordinate fourth moments.
+Mean certified width at n=8192 was 6.1. Optimal width is 4.
+At n=131072 and 524288 all stopping trials selected exactly 4 features.
+All 90 selected subsets met the exact population tolerance.
+Finite-sample certificates assume exact fixed-model attributions and supplied moment bounds.
+These tests retain independent inputs. They do not test input dependence.

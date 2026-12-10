@@ -1,0 +1,102 @@
+FEATURE REUSE FOLLOW-UP
+
+All 81 reference models were refit; their fixed-target support counts, feasibility, and
+test logit variance were checked against the previous experiment. No new global models
+were fit: the earlier held-out reconstruction curves are reused.
+
+DEFINITIONS
+p_j = fraction of feasible rows whose minimal local support selects j.
+m = sum p_j. Effective pool D = (sum p_j)^2 / sum p_j^2.
+D=2 if the same two features always suffice; D=60 if two-feature supports use all
+60 features equally. D is not the number in the observed union or a pruning guarantee.
+Reuse fraction m/D = E|S(X) intersect S(Xprime)| / E|S(X)|, for independent empirical draws.
+It is a ratio of expectations, not an average Jaccard score.
+For shared subset coverage we rank features by TRAINING selection frequency.
+Event95 keeps 95% of training selection events; Capacity95 chooses on validation the
+fewest ranked features reaching the local target on >=95% of feasible validation rows.
+Both are tested on held-out rows. Covering a local target is not full prediction fidelity.
+
+FULL-WIDTH MODELS, TARGET 2, GLOBAL TOLERANCE 0.05
+      dataset      model       m  effective_pool  reuse_fraction  jaccard  observed_union  train_event95_k  test_event_coverage  test_support_containment  test_capacity_at_event95  val_capacity95_k  test_capacity_at_val95  global_budget_k  global_budget_test_nmse  selected_global_k
+breast_cancer   logistic  3.0229         12.8647          0.2368   0.1646         25.6667          19.6667               0.9589                    0.9208                    0.9567           17.0000                  0.9347          18.6667                   0.0013             5.6667
+breast_cancer  xgb_fixed  2.4111          5.0785          0.4750   0.4412         21.0000          11.0000               0.9210                    0.9325                    0.9560           11.0000                  0.9642          10.3333                   0.0099             4.3333
+breast_cancer xgb_scaled  2.3632          5.6554          0.4200   0.3996         19.6667          14.0000               0.9471                    0.9305                    0.9447           12.0000                  0.9301          11.3333                   0.0111             5.0000
+   digits_ge5   logistic  2.0361         11.0104          0.1850   0.1416         26.0000          16.0000               0.9533                    0.9148                    0.9907           12.0000                  0.9417          14.6667                   0.1683            31.3333
+   digits_ge5  xgb_fixed  5.0179         22.4702          0.2235   0.1481         45.6667          31.3333               0.9563                    0.8906                    0.9545           33.0000                  0.9611          30.0000                   0.0244            16.6667
+   digits_ge5 xgb_scaled  2.6317         15.9241          0.1656   0.1295         38.3333          24.3333               0.9424                    0.8949                    0.9823           17.0000                  0.9442          24.0000                   0.0381            21.3333
+independent60   logistic  3.3317         48.1215          0.0693   0.0405         60.0000          51.0000               0.9524                    0.8511                    1.0000           24.6667                  0.9722          50.0000                   0.0905            60.0000
+independent60  xgb_fixed 10.0286         47.9280          0.2093   0.1196         59.6667          51.0000               0.9599                    0.6932                    0.9773           48.3333                  0.9637          50.0000                   0.2214            60.0000
+independent60 xgb_scaled  2.1011         26.8193          0.0785   0.0526         53.0000          38.0000               0.9516                    0.9122                    1.0000           18.0000                  0.9539          33.3333                   0.4823            60.0000
+
+PROSPECTIVE CORRELATIONS (reuse measured on TRAINING rows; split-averaged cells)
+target  epsilon scope     proxy  cells  spearman  partial_N  partial_N_m
+     2     0.05   all         m     23    0.6440     0.4538          NaN
+     2     0.05   all effective     23    0.8716     0.6948       0.6099
+     2     0.05   all     reuse     23   -0.8121    -0.5204      -0.5006
+     2     0.05   all   jaccard     23   -0.8795    -0.7017      -0.6356
+     2     0.05  full         m      9    0.1865     0.1841          NaN
+     2     0.05  full effective      9    0.8645     0.8433       0.9633
+     2     0.05  full     reuse      9   -0.8815    -0.8432      -0.8612
+     2     0.05  full   jaccard      9   -0.9662    -0.9563      -0.9550
+
+LEAVE-ONE-DATASET-OUT GLOBAL WIDTH PREDICTION
+Models predict log global width with fixed Ridge(alpha=1) on log features.
+Training data are the other two datasets; predictions clipped to [1,N].
+Errors use the heuristic validation-selected global widths, not true optimal widths.
+                      absolute_error  fractional_absolute_error
+method
+width_and_m                  13.5157                     0.4262
+width_and_reuse_pool          9.3663                     0.2797
+width_m_reuse_pool            9.3182                     0.2883
+width_only                   14.7853                     0.4881
+
+                                    absolute_error  fractional_absolute_error
+dataset       method
+breast_cancer width_and_m                   8.3306                     0.4479
+              width_and_reuse_pool          4.8490                     0.2542
+              width_m_reuse_pool            4.7328                     0.2558
+              width_only                    9.8367                     0.5549
+digits_ge5    width_and_m                   6.8293                     0.2309
+              width_and_reuse_pool          5.7091                     0.1829
+              width_m_reuse_pool            5.6590                     0.1822
+              width_only                    7.2653                     0.2485
+independent60 width_and_m                  30.2086                     0.6541
+              width_and_reuse_pool         21.0186                     0.4472
+              width_m_reuse_pool           21.0754                     0.4785
+              width_only                   32.2346                     0.7074
+
+FEATURE RANKING: SEPARATE VALIDATION-SELECTED WIDTHS AT 5% TOLERANCE
+                       k  test_nmse  test_pass
+ranking
+local_frequency  17.8765     0.0262     0.8519
+mean_abs_shap    17.6173     0.0255     0.8889
+random           23.8519     0.0140     0.9259
+{
+  "reuse_beats_random": 49,
+  "reuse_ties_random": 31,
+  "reuse_loses_random": 1,
+  "reuse_beats_shap": 7,
+  "reuse_ties_shap": 64,
+  "reuse_loses_shap": 10
+}
+
+EQUAL FEATURE BUDGETS: MEAN TEST NORMALIZED MSE
+fraction  ranking
+0.25      local_frequency    0.3608
+          mean_abs_shap      0.3426
+          random             0.5331
+0.50      local_frequency    0.2137
+          mean_abs_shap      0.1960
+          random             0.3614
+0.75      local_frequency    0.1178
+          mean_abs_shap      0.1040
+          random             0.2082
+
+LIMITATIONS
+Only three datasets, three related model configurations, and overlapping random splits.
+Partial rank correlations are descriptive; no p-values or independence claim.
+The leave-dataset-out check has only three dataset folds and no nested tuning.
+Global widths are limited-search estimates, often equal to N because no smaller tested candidate passed.
+Positive local supports can miss weak, negative, or redundant features important for full fidelity.
+Target and tolerance sensitivity are recorded in prospective_correlations.csv.
+abs2 is a diagnostic using absolute attributions, not the original positive-only minimum support.

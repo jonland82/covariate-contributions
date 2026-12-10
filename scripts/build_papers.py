@@ -18,6 +18,8 @@ PAPERS = (
     "random_subset_support_note",
     "conditional_mean_support_note",
     "support_width_note",
+    "local_global_support_gap",
+    "from_local_support_to_feature_count",
 )
 
 
@@ -33,8 +35,10 @@ def main():
     if executable is None:
         parser.error("pdflatex is not on PATH; install a LaTeX distribution first.")
     for stem in args.papers or PAPERS:
+        paper_directory = Path("papers") / stem
         command = [executable, "-interaction=nonstopmode", "-halt-on-error",
-                   "-output-directory=papers", f"papers/{stem}.tex"]
+                   f"-output-directory={paper_directory.as_posix()}",
+                   (paper_directory / f"{stem}.tex").as_posix()]
         for _ in range(2):
             result = subprocess.run(command, cwd=ROOT, capture_output=True,
                                     text=True, errors="replace")
@@ -42,7 +46,7 @@ def main():
                 print("\n".join(result.stdout.splitlines()[-35:]))
                 print(result.stderr)
                 raise SystemExit(result.returncode)
-        print(f"Built papers/{stem}.pdf", flush=True)
+        print(f"Built {paper_directory.as_posix()}/{stem}.pdf", flush=True)
 
 
 if __name__ == "__main__":

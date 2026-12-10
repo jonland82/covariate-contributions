@@ -1,0 +1,451 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Local Attribution Support and Global Predictor Width}
+\author{J. R. Landers}\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A small explanation for one prediction can draw on a different set of features for every observation. We study how its average minimum support relates to the shared feature count needed to reconstruct a fitted predictor. Using classical squared-loss projection, we characterize global width through explained variance, construct models with identical positive explanations and equal output variance but different optimal widths, and establish a square-root versus linear separation at constant output variance. For independent additive contributions with a common standardized shape and positive density on the positive half-line, minimum-support selection frequencies at one target recover the optimal global feature ranking. Squared positive attributions give its exact error curve. Perturbation and finite-sample bounds quantify rank recovery, reconstruction error, and conservative stopping. Across 81 fitted models, the spread of local feature selections is associated with shared feature count, as expected from their common dependence on which features recur. These results identify both the information supplied by local explanations and the additional output variation that global reconstruction must preserve.
+\end{abstract}
+
+\section{Start with one trained model}
+Train a classifier on labeled examples and freeze its parameters. Let $X=(X_1,\ldots,X_N)$ denote a random input from the population of interest, with $x$ a particular observation. All expectations and probabilities below refer to this input distribution, with the fitted model fixed. Write $f(x)$ for the model's log-odds, $\log(p(x)/(1-p(x)))$, where $p(x)$ is its predicted probability of class one. SHAP (SHapley Additive exPlanations) applies Shapley's allocation principle to individual predictions~\cite{shapley,shap}. Its feature contributions sum to the difference from a baseline $\phi_0$:
+\[
+ f(x)=\phi_0+\sum_{j=1}^{N}\phi_j(x).
+\]
+Write $a_j(x)=\max(\phi_j(x),0)$. A row is \emph{feasible} if its positive contributions sum to at least $y$. On a feasible row, sort those contributions from largest to smallest and count how many it takes to reach $y$. Across rows we report the feasible fraction and
+\[
+ m_N(y)=\E[c^\star(X;y)\mid X\text{ is feasible}].
+\]
+Here $N$ is the number of model inputs. Every row can use a different subset. More explicitly, for a fixed $y>0$, define
+\[
+F=\left\{\sum_{j=1}^N a_j(X)\ge y\right\},\qquad
+c^\star(x;y)=\min_{w\in[0,1]^N}
+\left\{\#\{j:w_j>0\}:\sum_jw_ja_j(x)=y\right\}.
+\]
+The count is defined on feasible rows, and $m_N(y)$ requires $\Pp(F)>0$. Here $\#$ counts selected features. Largest-first selection minimizes this count: the largest $r$ values maximize capacity among $r$-feature sets. A fractional last weight fills the remaining gap exactly.
+
+Now imagine removing input columns before new observations arrive. Pick one set $J$ of columns and build a predictor $g(X_J)$ to reproduce the frozen model's log-odds. Write $X_J$ for the retained coordinates and allow $g$ to be any measurable, square-integrable function of those coordinates. Define $\delta(J)=\inf_g\E[(f(X)-g(X_J))^2]$ and, for $0\le\varepsilon<1$, define $k_\varepsilon$ as the smallest size of $J$ for which some $g$ has mean squared error at most $\varepsilon\Var(f(X))$. At $\varepsilon=0.05$, the allowed error is 5\% of the variance of the original logits. Both correct and incorrect classifications by the original model enter this comparison. We investigate how the local mean $m_N(y)$ relates to this shared feature count $k_\varepsilon$.
+
+
+\paragraph{Main results and route through the paper.}
+The global count is determined by how much output variance a shared subset explains (Theorem~\ref{th:projection}). Positive local explanations can coincide across models with very different global counts, even at equal output variance (Theorem~\ref{th:hidden}). For independent, equally important inputs, local support can grow as $\sqrt N$ while global width grows as $N$, with output variance fixed at one (Theorem~\ref{thm:separation}). We first prove these results, then derive local coverage bounds and prove when feature reuse recovers a globally optimal ranking (Theorem~\ref{th:bridge}). Four experiments examine the local-to-global gap in fitted models, measure how the spread of local selections relates to shared width, check the separation in a known population model, and test sampling and structural departures.
+
+\section{Global width is determined by explained variance}
+Conditional expectation is the classical optimal predictor under squared loss~\cite[Section 2.4]{esl}. The following characterization applies that projection identity to the minimum shared feature count. It also connects to variance-based sensitivity analysis, where explained variance measures the value of an input subset~\cite{owen}.
+\begin{theorem}[Explained variance]\label{th:projection}
+Fix the input distribution and a fitted predictor with $0<V=\Var(f(X))<\infty$. Let $0\le\varepsilon<1$. For each subset $J$, let $h_J=\E[f(X)\mid X_J]$. Then
+\[
+\boxed{ k_\varepsilon=\min_J\left\{|J|:\Var(h_J)\ge(1-\varepsilon)V\right\}.}
+\]
+\end{theorem}
+\begin{proof}
+For any square-integrable prediction $g(X_J)$, expand the squared error around $h_J$:
+\[
+\E[(f-g)^2]=\E[(f-h_J)^2]+\E[(h_J-g)^2].
+\]
+The cross term vanishes because $h_J-g$ is known given $X_J$ and $\E[f-h_J\mid X_J]=0$. Thus $g=h_J$ attains the minimum. Taking $g=\E f$ in the same identity gives $\E[(f-h_J)^2]=V-\Var(h_J)$. Comparing this error with $\varepsilon V$ proves the formula.
+\end{proof}
+The formula includes interactions and dependent inputs. For instance, if $f=X_1X_2$ for two independent fair signs, observing either sign alone leaves the conditional mean at zero. Observing both recovers the entire output. With dependent inputs, observing one feature can also reveal information about another. Computing the optimum can require a search over subsets. Loss-based global attribution methods such as SAGE also assign value to subsets through predictive performance~\cite{sage}. Here the optimization asks for the fewest retained coordinates achieving a prescribed fidelity to the frozen predictor.
+
+\paragraph{Independent additive contributions.}
+For $f=b+\sum_j H_j$, where $H_j=h_j(X_j)$ are centered, square-integrable contributions from independent inputs, conditioning on $X_J$ keeps exactly the terms in $J$. Independence therefore gives
+\[
+\boxed{\min_g\E[(f-g(X_J))^2]=\sum_{j\notin J}\Var(H_j).}
+\]
+Sorting the variances gives the exact optimum. We use this identity both to prove a limitation and to check the empirical subset search.
+
+\begin{theorem}[Identical explanations, different global widths]\label{th:hidden}
+For each $N\ge2$ and $0<\varepsilon<1$, two independent-input additive predictors can have the same positive attribution vector on every input and the same output variance, yet have respective global widths
+\[
+\boxed{\lceil(1-\varepsilon)N\rceil\quad\text{and}\quad 1.}
+\]
+Thus even all feasible fractions, mean supports, and feature selection frequencies together leave the global width undetermined.
+\end{theorem}
+\begin{proof}
+Use independent uniform inputs on $[0,1]$. On the first half of each coordinate's interval set its contribution $H_j=+1$. On the other half set it to $-W_j$, choosing a positive step function $W_j$ with conditional mean one. Each contribution is centered. Its positive part is the same half-interval indicator under every such choice. These contributions are also the SHAP values: adding coordinate $j$ to any set of observed inputs changes the conditional mean by $H_j$.
+
+We can prescribe any variance $v_j\ge1$ while keeping that indicator fixed. For $v_j=1$ take $W_j=1$. Otherwise let $W_j$ take values $1/2$ and $b>1$, choosing the probabilities to give mean one. Then $\Var(W_j)=(b-1)/2$ on the negative half, and $\Var(H_j)=(1+\E[W_j^2])/2=1+(b-1)/4$. Choosing $b=1+4(v_j-1)$ gives the desired variance.
+
+Choose $L\ge1$ large enough that $\varepsilon NL\ge N-1$. Give every coordinate variance $L$ in the first predictor. In the second use variances $NL-(N-1),1,\ldots,1$. Both totals equal $NL$. In the first model each retained feature explains $1/N$ of the variance. In the second, retaining coordinate one leaves error $N-1\le\varepsilon NL$, and retaining zero leaves error $NL$. The additive identity gives the two widths. Applying the same tie rule to the identical positive vectors gives identical local supports at every feasible target.
+\end{proof}
+For 60 inputs at 5\% relative error, the two widths are 57 and one. The difference resides entirely in how the negative outcomes distribute variance across features. Bhattacharjee, Frohnapfel, and von Luxburg~\cite{discard} prove zero-SHAP removal on extended support (Theorem 6), an error bound $N^2\eta$ for removing a feature with mean absolute SHAP at most $\eta$ under the product distribution and $f\in[0,1]$ (Theorem 11), and a KernelSHAP extension (Theorem 12). Their results cover general functions. Our positive-only obstruction and single-target minimum-support ranking address a different summary under stronger structural assumptions. The projection and additive variance identities are classical. The statistical contribution below combines selection-frequency ordering with perturbation and sampling bounds. MinShap~\cite{minshap} instead characterizes redundancy through minimum conditional importance under null monotonicity (Theorem 1 of version 2). These comparisons identify the scope of the claims; they do not establish priority over all feature-selection literature.
+\section{Local and global counts can separate at fixed output variance}
+The preceding construction shows that positive explanations leave global width undetermined. We now quantify a gap within one family of predictors. Independent, equally important inputs make the global count exact and expose the effect of choosing features separately on each observation.
+
+\subsection{Continuous inputs and general feature scales}
+Let $X_j\overset{\mathrm{iid}}\sim\mathrm{Uniform}[-1,1]$ and
+\[
+f_N(X)=a_N\sum_{j=1}^NX_j,\qquad a_N>0.
+\]
+The independent-input additive attributions are $\phi_j=a_NX_j$, with baseline
+zero; positive candidates lie in $[0,a_N]$. Write $\theta_N=y/a_N$.
+Each feature's contribution has variance $a_N^2/3$, so the additive variance identity always gives
+$k_\varepsilon=\lceil(1-\varepsilon)N\rceil$.
+
+Throughout the growth-rate statements, $\varepsilon\in[0,1)$ is fixed. The notation $u_N\sim v_N$ means $u_N/v_N\to1$, while $\theta_N=o(N)$ means $\theta_N/N\to0$.
+
+\begin{theorem}[Growth rates of local and global counts]\label{thm:separation}
+For the preceding family and fixed $y>0$:
+\begin{enumerate}
+\item If $a_N=a$ is fixed and $r_0=\lfloor y/a\rfloor+1$, then feasibility
+ tends to one and $m_N(y)\to r_0$, exponentially up to polynomial factors.
+ In particular, $k_\varepsilon/m_N(y)\sim(1-\varepsilon)N/r_0$.
+\item If $\theta_N\to\infty$ and $\theta_N=o(N)$, then feasibility tends to one and
+ $m_N(y)\sim\theta_N$.
+\item In particular, if $a_N=\sqrt{3/N}$, then $\Var(f_N)=1$ and
+\[
+\boxed{m_N(y)\sim y\sqrt{N/3},\qquad
+\frac{k_\varepsilon}{m_N(y)}\sim
+\frac{(1-\varepsilon)\sqrt{3N}}{y}.}
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For part 1, choose $u$ with $\theta/r_0<u<1$, where $\theta=y/a$.
+The number $Z_N$ of coordinates at least $u$ is
+$\operatorname{Bin}(N,p)$ with $p=(1-u)/2>0$.
+If $Z_N\ge r_0$, those $r_0$ terms reach the target. Fewer than $r_0$
+terms cannot reach it almost surely, including at integer $\theta$ because
+an endpoint value has probability zero. Thus, writing $q_N=\Pp(F)$,
+\[
+0\le m_N-r_0\le
+\frac{(N-r_0)\Pp(Z_N<r_0)}{q_N},\qquad
+q_N\ge1-\Pp(Z_N<r_0).
+\]
+The binomial lower tail is $O(N^{r_0-1}(1-p)^N)$.
+
+For part 2 fix $\eta\in(0,1)$ and count coordinates at least $1-\eta$.
+Now $Z_N\sim\operatorname{Bin}(N,\eta/2)$.
+Set $r_N=\lceil\theta_N/(1-\eta)\rceil=o(N)$.
+On $\{Z_N\ge r_N\}$, the target is feasible with at most $r_N$ terms.
+For sufficiently large $N$, $r_N\le N\eta/4$, and
+\[
+\Pp(Z_N<r_N)\le \Pp(Z_N<N\eta/4)\le e^{-\eta N/16}.
+\]
+The last inequality follows from the elementary binomial Chernoff bound
+$\Pp(Z\le\mu/2)\le e^{-\mu/8}$; it can also be obtained directly by applying
+Markov's inequality to $e^{-tZ}$.
+Every selected candidate is at most $a_N$, so $c^\star\ge\theta_N$.
+Also $c^\star\le N$ on $F$. Consequently,
+\[
+\theta_N\le m_N\le r_N+
+\frac{N e^{-\eta N/16}}{1-e^{-\eta N/16}}.
+\]
+Dividing by $\theta_N$ gives a lower limit of at least one and an upper limit
+of at most $(1-\eta)^{-1}$. Letting $\eta\downarrow0$ proves the assertion.
+Part 3 substitutes $a_N=\sqrt{3/N}$.
+\end{proof}
+
+The first separation partly reflects a growing output variance, while the third
+does not: the target, output variance, and relative global error tolerance all
+stay fixed. Both quantities refer to a frozen predictor at each width, with
+feasibility tending to one. The gap therefore cannot be explained solely by
+conditioning on rare feasible cases or by growth in output scale.
+For $a_N=cN^{-\gamma}$, $0<\gamma<1$, part 2 gives
+$m_N\sim(y/c)N^\gamma$ while $k_\varepsilon$ remains linear in $N$.
+At scales of order $1/N$, part 2 no longer applies; feasibility itself may become
+the limiting constraint. Indeed, the expected total positive capacity is $Na_N/4$, which stays bounded when $a_N$ is of order $1/N$.
+
+\begin{corollary}[Sharing a local-capacity subset is still weaker than global reconstruction]
+Under part 2 of Theorem~\ref{thm:separation}, fix $\eta\in(0,1)$ and define
+\[
+\ell_\eta=\min\{|J|:\Pp(\sum_{j\in J}a_j(X)\ge y\mid F)\ge1-\eta\}.
+\]
+Then $\ell_\eta\sim4\theta_N$. In particular, for the variance-one family,
+\[
+m_N\sim y\sqrt{N/3},\qquad
+\ell_\eta\sim4y\sqrt{N/3},\qquad
+k_\varepsilon\sim(1-\varepsilon)N.
+\]
+\end{corollary}
+\begin{proof}
+For every fixed $J$ of size $k$, its normalized local capacity is a sum of $k$
+independent copies of $X_j^+=\max(X_j,0)$. Each has mean $1/4$ and variance $5/48$, so their sum has mean $k/4$ and variance $5k/48$.
+If $k/\theta_N\to c<4$, Chebyshev's inequality gives success probability tending
+to zero; if $c>4$, it gives success probability tending to one. Full feasibility
+tends to one, so conditioning on $F$ leaves these limits unchanged.
+All sets of the same size have the same capacity distribution, and this
+distribution increases stochastically in $k$. These observations bracket
+$\ell_\eta/\theta_N$ between arbitrarily close constants below and above four.
+\end{proof}
+This separates three issues. Per-observation adaptation gains the largest values;
+a shared local-capacity pool pays an asymptotic factor four in this example;
+reconstructing the whole output is harder still. Rotating identities alone
+therefore do not fully explain the local-to-global gap.
+
+\section{Feature reuse gives bounds for shared local coverage}
+The examples allow a different support on each observation. To measure how these choices recur, we now track the probability that each feature is selected. This gives guarantees for retaining enough attribution mass to reach the local target across observations. More broadly, removal-based explanations distinguish how features are removed, which model behavior is assessed, and how importance is summarized~\cite{removal}. We specify each through positive attribution capacity and conditional coverage.
+Fix any model and $\Pp(F)>0$. Choose a minimum-support set $S(X)$ on each
+feasible observation and define conditional participation frequencies
+\[
+p_j=\Pp(j\in S(X)\mid F),\qquad m=\sum_jp_j,\qquad
+D=\frac{m^2}{\sum_jp_j^2}.
+\]
+For two independent draws from the conditional feasible population,
+\[
+\E|S(X)\cap S(X')|=\sum_jp_j^2=\frac{m^2}{D},\qquad m\le D\le N.
+\]
+With normalized frequencies $q_j=p_j/m$, this is $D=1/\sum_jq_j^2$, the classical order-two Hill diversity number~\cite{hill}. Here the frequencies describe feature selections. Thus $D$ measures how broadly the local selections are distributed, rather than
+the size of the literal union. The ratio $m/D$ is the ratio of expected
+intersection size to expected support size; it is not mean Jaccard overlap.
+
+\begin{proposition}[Exchangeable supports use the full effective pool]
+If the candidate distribution and feasibility event are permutation invariant,
+and selection is permutation equivariant almost surely, then
+\[
+\boxed{p_j=m/N,\qquad D=N,\qquad
+\E|S(X)\cap S(X')|=m^2/N.}
+\]
+\end{proposition}
+\begin{proof}
+All $p_j$ are equal by symmetry; summing them gives $m$.
+\end{proof}
+The continuous positive candidates of Theorem~\ref{thm:separation} have no relevant
+ties, so largest-first selection has this property. Local support may be tiny
+while the effective pool is the entire ambient feature set.
+
+\begin{proposition}[Two bounds for a shared subset]\label{prop:coverage}
+For a shared set $J$, define its selection-event coverage
+$\alpha(J)=\sum_{j\in J}p_j/m$ and its retained local capacity
+$C_J(X)=\sum_{j\in J}a_j(X)$.
+\begin{enumerate}
+\item If $\alpha(J)\ge\alpha$ for $\alpha\in[0,1]$, then
+ $|J|\ge\lceil\alpha^2D\rceil$. Under exchangeability this strengthens to the exact
+ selection-event requirement $|J|\ge\lceil\alpha N\rceil$.
+\item For any $J$,
+\[
+\boxed{\Pp(C_J(X)<y\mid F)\le
+\Pp(S(X)\not\subseteq J\mid F)\le
+\sum_{j\notin J}p_j=m(1-\alpha(J)).}
+\]
+In particular, omitting participation mass at most $\eta$ guarantees local
+target reproduction on at least $1-\eta$ of feasible observations.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For part 1, $\alpha m\le\sum_{j\in J}p_j\le
+\sqrt{|J|\sum_jp_j^2}$ by Cauchy--Schwarz.
+Under exchangeability $\alpha(J)=|J|/N$.
+For part 2, if $S(X)\subseteq J$, the set $J$ has enough capacity.
+A union bound over omitted selected features gives the second inequality.
+\end{proof}
+These bounds concern local coverage. We next give conditions under which the same selection frequencies identify the best features for global prediction.
+
+\subsection{When local selection ranks features optimally for prediction}
+Consider independent additive contributions $H_j=h_j(X_j)$ as above. Suppose $H_j=s_j Z_j$, where $s_j>0$ and the $Z_j$ are independent copies of a centered variable $Z$ with finite positive variance. Features may differ in scale, but they have the same standardized shape on both sides of zero. For example, a linear predictor on independent standard Gaussian inputs satisfies this assumption for its nonzero coefficients, with $s_j=|\beta_j|$. Assume $Z$ has a density positive on $(0,\infty)$. At each feasible row use the largest-first minimum support, with target $y>0$ fixed before observing the row.
+
+\begin{theorem}[One local target identifies the optimal global ranking]\label{th:bridge}
+For every $y>0$, $p_i>p_j$ if and only if $s_i>s_j$. Let $J_k$ contain the $k$ largest participation frequencies, breaking ties arbitrarily, and let $u_j=\E[(H_j^+)^2]$ on the full population. Then
+\[
+ \boxed{\frac{\delta(J_k)}{V}=\min_{|J|=k}\frac{\delta(J)}{V}
+ =\frac{\sum_{j\notin J_k}u_j}{\sum_j u_j}.}
+\]
+The first prefix whose omitted fraction is at most $\varepsilon$ has size exactly $k_\varepsilon$.
+\end{theorem}
+\begin{proof}
+Put $S=\varnothing$ on infeasible rows. The difference in unconditional selection probabilities equals the probability of selecting only $i$ of the pair minus the probability of selecting only $j$. Suppose $s_i>s_j$. On a row selecting only $j$, its positive contribution exceeds that of $i$ almost surely. Exchange the standardized draws $Z_i,Z_j$, leaving every other draw fixed. Feature $i$ now contributes at least the old contribution of $j$, and $j$ contributes at most the old contribution of $i$. Every feature preceding the new $i$ preceded the old $j$, so their total is below $y$. The old selected prefix, with $i$ substituted for $j$, still reaches $y$, and all its members precede the new $j$ or have positive capacity while the new $j$ has none. Thus the new row selects only $i$ of the pair. The exchange preserves probability and is its own inverse.
+
+The inequality is strict. Choose $t>y/s_j$ and take both draws in a sufficiently small interval around $t$ that $i$ outranks $j$ in either order. With positive probability all other draws are negative. On this event both orders select $i$ alone, so these rows lie outside the image of the exchange from rows selecting only $j$. Equal scales give equal probabilities by symmetry. Dividing by the common feasibility probability gives the claim for $p_j$.
+
+Finally, $\Var(H_j)=s_j^2\Var(Z)$ and $u_j=s_j^2\E[(Z^+)^2]$. Both order features by $s_j^2$. The independent additive variance identity gives the displayed formula after the common factors cancel.
+\end{proof}
+The frequencies answer which features to keep at each budget. The squared positive magnitudes answer when to stop. A weaker assumption suffices for a conservative stopping rule. For independent centered additive terms of different shapes, suppose known constants $0<L\le U$ satisfy $L u_j\le\Var(H_j)\le U u_j$ for every feature. Write $A=\sum_{j\notin J}u_j$ and $B=\sum_{j\in J}u_j$. For any proposed subset,
+\[
+ \frac{\delta(J)}{V}\le\frac{UA}{UA+LB}.
+\]
+Indeed, the omitted variance is at most $UA$, the retained variance is at least $LB$, and the error fraction increases with the former and decreases with the latter. Keeping the largest $u_j$ minimizes this upper bound at each budget. For symmetric centered contributions $L=U=2$ gives exact error even when their shapes differ. Theorem~\ref{th:hidden} explains the need to control negative contributions. The next results account for perturbation and sampling error.
+
+\subsection{Robustness and the number of explanation rows}
+The preceding theorem assumes an exact contribution model. We now measure the effect of departures from that model, including different contribution shapes and interactions. Keep the independent input distribution fixed. Let $f_0=\E f_0+\sum_jH_j$ satisfy Theorem~\ref{th:bridge}, and let $f=f_0+r$ with $\|r\|_2\le\tau$, where $\|r\|_2=(\E r^2)^{1/2}$. Compute the exact SHAP values of $f$ under this product distribution. Put both local supports equal to the empty set on their respective infeasible rows. Define
+\[
+ q_j^0=\Pp(j\in S_0),\quad v_j=\Var(H_j),\quad
+ \xi=\max_j\Pp\{\mathbf1_{j\in S}\ne\mathbf1_{j\in S_0}\},
+ \qquad
+ \omega(h)=\max_{\substack{i,j\\|q_i^0-q_j^0|\le h}}|v_i-v_j|.
+\]
+Thus $\xi$ measures how often the perturbation changes a feature's selection, while $\omega$ measures the variance difference between features with similar selection probabilities. These are population quantities; knowing $\tau$ alone gives no automatic rank certificate.
+
+\begin{theorem}[Prediction guarantee under perturbation and sampling]\label{th:robust}
+From $n$ independent explanation rows of the fixed model $f$, estimate the unconditional selection frequencies $\widehat q_j$ and keep their top $k$ features $\widehat J_k$. For $0<\alpha<1$, set $t_n=\sqrt{\log(2N/\alpha)/(2n)}$ and $\delta_f^*(k)=\min_{|J|=k}\delta_f(J)$. With probability at least $1-\alpha$, simultaneously for every $k$,
+\[
+ \boxed{\sqrt{\delta_f(\widehat J_k)}
+ \le\sqrt{\delta_f^*(k)}+\sqrt{k\,\omega(2\xi+2t_n)}+2\tau.}
+\]
+If the reference frequency gap between ranks $k$ and $k+1$ exceeds $2(\xi+t_n)$, the reference optimal set is recovered and the square-root excess error is at most $2\tau$. In particular, when $\tau=\xi=0$, exact recovery holds whenever
+$n>2\log(2N/\alpha)/\Delta_k^2$, where $\Delta_k>0$ is that gap.
+\end{theorem}
+\begin{proof}
+Hoeffding's inequality and a union bound give $|\widehat q_j-q_j^0|\le t_n+\xi$ for every $j$. Pair each omitted member $i$ of a reference optimal set with an included replacement $j$. Their empirical ordering implies $0\le q_i^0-q_j^0\le2(t_n+\xi)$. Hence their variance difference is at most $\omega(2\xi+2t_n)$. Summing at most $k$ pairs and using the additive error identity yields
+$\delta_{f_0}(\widehat J_k)\le\delta_{f_0}^*(k)+k\omega$.
+For every $J$, distance to the subspace of functions of $X_J$ obeys
+$|\sqrt{\delta_f(J)}-\sqrt{\delta_{f_0}(J)}|\le\|r\|_2$ by the triangle inequality. The same holds for the minima over sets of size $k$. Combining these statements with $\sqrt{a+b}\le\sqrt a+\sqrt b$ proves the bound. The gap condition prevents a cross-boundary reversal.
+\end{proof}
+This uses unconditional frequencies so infeasible observations count toward the sample size. Their population ordering equals the conditional ordering because $q_j=\Pp(F)p_j$. A rare feasibility event can make the gaps small and the sample requirement large. Rank inference for attribution scores is already studied by Goldwasser and Hooker~\cite{rankings}. Here elementary concentration is combined with the local-support ranking theorem to control reconstruction error.
+
+We can also bound $\xi$ from the perturbation and a local margin. Sort the reference signed contributions, and let $T_\ell$ be the sum of their first $\ell$ positive parts. Define
+\[
+ d(X)=\min\left\{\tfrac12\min_{i<j}|H_i-H_j|,
+              \tfrac1N\min_{1\le\ell\le N}|T_\ell-y|\right\}.
+ \qquad
+ \boxed{\xi\le\Pp(d(X)\le a)+4N\tau^2/a^2\quad(a>0).}
+\]
+If every attribution changes by less than $a$ and $d>a$, the order, feasibility, and first threshold crossing are preserved. Each SHAP difference is a convex combination of differences of two conditional expectations of $r$, so its $L_2$ norm is at most $2\tau$. Markov's inequality applied to the sum of squared attribution differences proves the bound. Small perturbations therefore give useful guarantees when near-ties and near-threshold rows are sufficiently rare. Large bounds are uninformative, and dependence between inputs requires a separate analysis.
+
+\begin{proposition}[A finite-sample stopping certificate]\label{prop:stop}
+For independent centered additive contributions, suppose known $L,U>0$ satisfy $Lu_j\le\Var(H_j)\le Uu_j$ and a known $K$ bounds every $\E H_j^4$. Use $n$ independent explanation rows, split into $b=\lceil8\log(2N/\alpha)\rceil$ blocks of size $a=\lfloor n/b\rfloor\ge1$, discarding leftovers. Let $\widetilde u_j$ be the median of block means of $(H_j^+)^2$, and set $e=\sqrt{8K/a}$. With probability at least $1-\alpha$, for every subset $J$, including one selected from these rows,
+\[
+ \boxed{\frac{\delta(J)}{V}\le
+ \frac{U A_J^+}{U A_J^+ + L B_J^-},\quad
+ A_J^+=\sum_{j\notin J}(\widetilde u_j+e),\quad
+ B_J^-=\sum_{j\in J}\max(0,\widetilde u_j-e).}
+\]
+Use this certificate when its denominator is positive. Full width always has zero error.
+\end{proposition}
+\begin{proof}
+A block mean has variance at most $K/a$, so Chebyshev's inequality bounds its probability of error exceeding $e$ by $1/8$. Independence across blocks and Hoeffding's inequality bound median failure by $e^{-9b/32}$. A union bound over $N$ features gives simultaneous coordinate intervals with failure probability at most $\alpha$. The earlier variance-ratio bound, increasing in omitted mass and decreasing in retained mass, gives the result.
+\end{proof}
+Feature-specific bounds $K_j$ give the same result with $e_j=\sqrt{8K_j/a}$ in each coordinate interval. Under Theorem~\ref{th:bridge}, take $L=U=\Var(Z)/\E[(Z^+)^2]$ when the fourth moment exists. Scanning the frequency-ranked prefixes until the displayed bound is at most $\varepsilon$ gives a valid data-dependent width. The interval construction is classical median-of-means concentration. It requires a supplied moment bound and can select more features than the population optimum.
+
+\section{Experiment 1. Compare the counts on held-out observations}
+We used breast cancer (30 features), binary digits (digit at least five, 61 nonconstant pixels), and 3,000 synthetic examples with 60 independent standard Gaussian inputs. Synthetic binary labels $T$ were drawn with $\Pp(T=1\mid X)=\sigma(0.35\sum_jX_j)$, where $\sigma(z)=1/(1+e^{-z})$. We fit logistic regression and two XGBoost classifiers, one with 150 trees and one with $\max(150,25N)$ trees. Each dataset supplied three widths (8, half the available features rounded down, and all features). Logistic regression used $L_2$ regularization with $C=1$. Both boosted classifiers used depth three, learning rate 0.1, and row subsampling 0.8. Three stratified splits, preserving class proportions, gave $3\times3\times3\times3=81$ reference fits.
+
+We trained on 60\% of the rows and learned standardization from those rows. Using those rows, we ranked features by mean absolute SHAP, by frequency of selection in local explanations at $y=2$, and by a random ordering. For several subset sizes along each ranking, we fit smaller predictors to the reference model's training logits. Linear references used least squares. Tree references used ridge regression or boosted trees. On a separate 20\% validation split we chose the smallest tested count meeting the error tolerance. The last 20\% supplied the reported local counts and reconstruction errors. At full width we could use the reference model itself. Linear attributions were $\phi_j(x)=\widehat\beta_j(x_j-\bar x_j)$ with training mean $\bar x_j$. Tree attributions used XGBoost's built-in TreeSHAP on the log-odds scale~\cite{trees}. Thus feature counts and attributions were evaluated on observations held out from training. The shared reconstruction candidates were trained to match the reference logits, and the fidelity error was divided by reference logit variance on the evaluation split.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Full-width logistic model & $N$ & Feasible & $m_N(2)$ & Selected global width\\
+\midrule
+Breast cancer &30&81\%&3.03&5--6\\
+Digits &61&100\%&2.04&24--40\\
+Independent Gaussian &60&100\%&3.33&60\\
+\bottomrule
+\end{tabular}
+\end{center}
+Figure~\ref{fig:heldout-counts} displays these comparisons. Ranges show variation across splits. Local means pool feasible test rows. All nine fits in the table met the 5\% tolerance on test. Across all widths and models, 71 of 81 validation choices met it on test.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{experiments/support_width/local_global/manuscript_figures/heldout_feature_counts.pdf}
+\caption{Local and shared global feature counts for full-width logistic models at $y=2$ and $\varepsilon=0.05$. Circles show mean support pooled over feasible test observations. Squares show the mean validation-selected width across three splits, with horizontal bars marking the minimum and maximum across splits. These bars describe split variation. The gold diamond locates the mean exact population optimum for the independent Gaussian case, whose split-specific optima are 53--54. The search grid jumps from 50 to 60.}
+\label{fig:heldout-counts}
+\end{figure}
+
+The Gaussian dataset lets us measure how much the subset search misses. For a frozen linear logit $b+\sum_j\beta_jX_j$ with independent standard Gaussian inputs, a missing coordinate contributes $\beta_j^2$ to reconstruction error. Its value cannot be predicted from the retained coordinates. Sorting the squared coefficients therefore gives the exact population optimum. At $N=60$ it was 53--54 features across splits. The search returned 60 because its width grid jumped from 50 to 60. At $N=30$, the exact optimum was 26--27 and local support averaged 7.40. As width doubled, the local mean fell to 3.33 while the optimal global count roughly doubled.
+
+The comparison also depends on the local target. For the full synthetic logistic models, raising $y$ from one to three raised mean local support from 1.81 to 5.25. Requiring 95\% of each row's positive mass raised it to 23.13. The global fidelity requirement stayed the same.
+
+\section{Experiment 2. Track which features recur}
+We estimated participation frequencies and $D$ to compare the breadth of local selections with shared width. Such an association is expected from their common dependence on recurring features. Regional explanations~\cite{regional} connect observations through similar importance patterns.
+
+At $y=2$, breast-cancer and synthetic logistic models averaged about three features per test row, but their effective pools were 12.9 and 48.1. We then measured $D$ on training rows and compared it with validation-selected global width. Across 23 dataset/model/width combinations with enough feasible rows (at least 90 summed over splits on both training and test), Spearman rank correlation was 0.87 for $D$ and 0.64 for $m$. The association for $D$ remained 0.61 after adjusting the ranks for $N$ and $m$. This partial correlation removes the linear effects of ranked $N$ and $m$ from each ranked quantity before correlating the residuals. Each point averages the three splits, which share observations.
+
+Leave-one-dataset-out ridge regression predicted log global width from log reference width and either log $m$ or log $D$. Replacing $m$ with $D$ reduced mean absolute error from 13.5 to 9.4 features. With three dataset folds, transfer evidence is limited. At approximately half width, frequency ranking, mean absolute SHAP, and random ordering had mean test errors of 0.214, 0.196, and 0.361 in units of logit variance.
+
+\section{Experiment 3. Check the predicted separation in a known population}
+We sampled 5,000 independent uniform input vectors per width for the continuous model of Theorem~\ref{thm:separation}. At $N=10{,}000$, output variance one, and target $y=2.4$, the local mean was 141.0. A fixed coordinate prefix needed 606 features to reach the target on 95\% of feasible sample rows. The exact global count was 9,500. Figure~\ref{fig:theory-growth} shows the full width range. These are finite-width values. The leading local and shared-local predictions at that width are $\theta_N=138.6$ and $4\theta_N=554.3$; the latter describes a limit and omits the finite-width margin needed for 95\% coverage.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{experiments/support_width/local_global/manuscript_figures/theory_separation.pdf}
+\caption{The local-to-global separation under independent uniform inputs and output variance one. Solid curves use the recorded population control at $y=2.4$. Local means and shared widths at 95\% conditional coverage are Monte Carlo estimates from 5,000 rows at each width. Global widths are the exact optima at 5\% relative squared error. Dashed curves show $\theta_N=y\sqrt{N/3}$ and $4\theta_N$. Both axes are logarithmic. Local quantities condition on full feasibility, which is only about 47\% at $N=30$ and approaches one at larger widths.}
+\label{fig:theory-growth}
+\end{figure}
+
+\section{Experiment 4. Test departures from the ranking assumptions}
+We used eight independent standard Gaussian inputs, with $s_j$ geometrically spaced from two to $0.2$ and normalized so $\sum_js_j^2=1$. At $y=0.5$ we selected three features using 128, 512, 2,048, or 8,192 explanation rows, with 30 replicates. Two departures were examined at $\lambda=0,0.1,0.3,0.6$. Shape changes used
+$H_j=s_j[X_j+\lambda d_j(X_j^2-1)/\sqrt2]$, with $d_j$ evenly spaced from $0.2$ to $1.5$. Interactions used $f=\sum_js_jX_j+\lambda X_1X_8$. Exact SHAP assigns half this interaction to each participating feature. Every run was evaluated against all $\binom83=56$ subsets using exact population errors. For shape changes the omitted variance is $\sum_{j\notin J}s_j^2(1+\lambda^2d_j^2)$; for interactions it is $\sum_{j\notin J}s_j^2+\lambda^2\mathbf1_{\{1,8\}\not\subseteq J}$.
+
+Under the exact assumptions, optimal-set recovery rose from 26/30 at 128 rows to 30/30 at 512 rows. At 2,048 rows all shape-change settings recovered an optimal set in every replicate. With interaction strength $0.6$, none did, even at 8,192 rows; mean excess population MSE remained $0.235$. More rows resolved sampling error while this interaction preserved a population ranking failure.
+
+A separate 300,000-row pilot estimated reference frequencies and selection mismatches, with coordinate Hoeffding allowances. The resulting perturbation bounds covered all recorded errors but were often larger than the output variance; only the unperturbed 8,192-row setting met the reference-gap certificate. These diagnostics have pointwise uncertainty; they are not simultaneous confidence statements over all settings. The saved plot \path{bridge_results/bridge_stress.pdf} shows mean excess error against sample size. We also tested the stopping certificate at 10\% tolerance on the unperturbed model, with known Gaussian fourth moments and 30 replicates per sample size. It selected 6.1 features on average at 8,192 rows and the optimal four in every replicate at 131,072 and 524,288 rows. All 90 selected subsets met the exact population tolerance.
+
+\section{What the theory and experiments establish}
+Positive local support alone leaves global width undetermined, and local and global counts can separate at constant output variance. Under a common standardized additive contribution distribution, a single-target frequency ranking is globally optimal. The perturbation theorem quantifies departures from this setting, and the sampling results give rank recovery and a conservative stopping certificate. These guarantees require structural and moment assumptions. The stress tests expose persistent interaction failures and loose bounds; sampling more explanations cannot repair every population ranking.
+
+The fitted-model associations remain descriptive. Recent image experiments show that explanations can emphasize salient but class-uninformative structure~\cite{clark}, reinforcing the need to evaluate selected features against a specified prediction objective.
+
+\paragraph{Data and reproducibility.}
+Breast-cancer and digits data come from scikit-learn. Code and saved results are in \path{experiments/support_width/local_global/}. Split seeds are 17, 43, and 89; synthetic-data seed is one and population-control seed is 20261209. The scripts \path{local_global.py}, \path{feature_reuse.py}, \path{check_support_gap.py}, and \path{check_bridge.py} reproduce the four experiments. Three datasets and overlapping splits limit generality; empirical widths depend on the tested rankings and subset sizes.
+
+\begin{thebibliography}{13}
+\footnotesize
+\bibitem{shapley}
+L. S. Shapley.
+\href{https://doi.org/10.1515/9781400881970-018}{A value for $n$-person games}.
+In \emph{Contributions to the Theory of Games}, vol. II, pp. 307--317, 1953.
+
+\bibitem{hill}
+M. O. Hill.
+\href{https://doi.org/10.2307/1934352}{Diversity and evenness: A unifying notation and its consequences}.
+\emph{Ecology}, 54(2):427--432, 1973.
+
+\bibitem{esl}
+T. Hastie, R. Tibshirani, and J. Friedman.
+\href{https://doi.org/10.1007/978-0-387-84858-7}{The Elements of Statistical Learning}.
+Second edition, Springer, 2009. Section 2.4.
+
+\bibitem{owen}
+A. B. Owen.
+\href{https://doi.org/10.1137/130936233}{Sobol' indices and Shapley value}.
+\emph{SIAM/ASA Journal on Uncertainty Quantification}, 2(1):245--251, 2014.
+
+\bibitem{shap}
+S. M. Lundberg and S.-I. Lee.
+\href{https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html}{A unified approach to interpreting model predictions}.
+\emph{Advances in Neural Information Processing Systems}, 30, 2017.
+
+\bibitem{sage}
+I. Covert, S. M. Lundberg, and S.-I. Lee.
+\href{https://proceedings.neurips.cc/paper/2020/hash/c7bf0b7c1a86d5eb3be2c722cf2cf746-Abstract.html}{Understanding global feature contributions with additive importance measures}.
+\emph{Advances in Neural Information Processing Systems}, 33, 2020.
+
+\bibitem{trees}
+S. M. Lundberg et al.
+\href{https://doi.org/10.1038/s42256-019-0138-9}{From local explanations to global understanding with explainable AI for trees}.
+\emph{Nature Machine Intelligence}, 2:56--67, 2020.
+
+\bibitem{removal}
+I. Covert, S. Lundberg, and S.-I. Lee.
+\href{https://jmlr.org/papers/v22/20-1316.html}{Explaining by removing: A unified framework for model explanation}.
+\emph{Journal of Machine Learning Research}, 22(209):1--90, 2021.
+
+\bibitem{discard}
+R. Bhattacharjee, K. Frohnapfel, and U. von Luxburg.
+\href{https://proceedings.mlr.press/v291/bhattacharjee25a.html}{How to safely discard features based on aggregate SHAP values}.
+\emph{Proceedings of the Conference on Learning Theory}, PMLR 291:280--314, 2025.
+
+\bibitem{regional}
+S. I. Amoukou and N. Brunel.
+\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/dec3bc959e642469e2dc726a79c79af3-Abstract-Conference.html}{Regional explanations: Bridging local and global variable importance}.
+\emph{Advances in Neural Information Processing Systems}, 38, 2025.
+
+\bibitem{rankings}
+J. Goldwasser and G. Hooker.
+\href{https://proceedings.mlr.press/v286/goldwasser25a.html}{Statistical significance of feature importance rankings}.
+UAI, PMLR 286:1476--1496, 2025.
+
+\bibitem{minshap}
+C. Zheng and G. Raskutti.
+\href{https://arxiv.org/abs/2604.15107v2}{MinShap: A Shapley-based framework for feature redundancy}.
+arXiv:2604.15107v2, 2026. Preprint.
+
+\bibitem{clark}
+B. Clark, M. Oliveira, R. Wilming, and S. Haufe.
+\href{https://arxiv.org/abs/2602.09238}{Feature salience---not task-informativeness---drives machine learning model explanations}.
+arXiv:2602.09238, version 3, 2026. Preprint.
+\end{thebibliography}
+
+\end{document}
