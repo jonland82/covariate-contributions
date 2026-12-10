@@ -19,7 +19,7 @@
       font-weight:700;
       font-display:swap;
     }
-    :root { --paper:#f7f5ee; --ink:#202724; --muted:#535c57; --rule:#b9bdb3; --accent:#155a52; }
+    :root { --paper:#f7f5ee; --ink:#202724; --muted:#535c57; --rule:#b9bdb3; --accent:#d88b80; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; scroll-padding-top:1.5rem; }
     body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; font-size:16px; line-height:1.65; }
@@ -325,7 +325,7 @@
     node('text',{x:(left+right)/2,y:312,'text-anchor':'middle'},'Number of candidates, N');
     node('text',{x:left,y:13},metric==='mean'?'Mean minimum support':'Probability');
     const exact={mean:'exactMean',three:'exactThree',feasible:'exactFeasible'}[metric];
-    for (const [key,color] of [[exact,'#155a52'],[metric,'#25251f']]) {
+    for (const [key,color] of [[exact,'#d88b80'],[metric,'#25251f']]) {
       const valid=data.filter(d=>d[key]!==null);
       node('path',{d:valid.map((d,i)=>(i?'L':'M')+x(d.n).toFixed(2)+','+y(d[key]).toFixed(2)).join(' '),
         fill:'none',stroke:color,'stroke-width':key===metric?2.6:5.5,'stroke-linecap':'round','stroke-linejoin':'round'});
