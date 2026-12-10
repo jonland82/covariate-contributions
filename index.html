@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f1e7">
+  <meta name="theme-color" content="#f7f5ee">
   <meta name="description" content="Research by J. R. Landers on minimum support, local explanations, and global feature selection. Eight papers and notes with one-page summaries, theory, and reproducible experiments.">
   <title>Covariate Contributions &mdash; Research by J. R. Landers</title>
   <script>
@@ -19,12 +19,12 @@
       font-weight:700;
       font-display:swap;
     }
-    :root { --paper:#f5f1e7; --ink:#000; --muted:#000; --rule:#c7c2b7; --accent:#000; }
+    :root { --paper:#f7f5ee; --ink:#202724; --muted:#535c57; --rule:#b9bdb3; --accent:#155a52; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; scroll-padding-top:1.5rem; }
     body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; font-size:16px; line-height:1.65; }
     body {
-      background-image:radial-gradient(ellipse at 10% 0%,rgba(139,113,66,.04),transparent 60%),radial-gradient(ellipse at 90% 55%,rgba(255,255,255,.2),transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.035' filter='url(%23grain)'/%3E%3C/svg%3E");
+      background-image:radial-gradient(ellipse at 10% 0%,rgba(139,113,66,.02),transparent 60%),radial-gradient(ellipse at 90% 55%,rgba(255,255,255,.1),transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.012' filter='url(%23grain)'/%3E%3C/svg%3E");
       background-size:auto,auto,160px 160px;
     }
     ::selection { background:#d9cfb9; }
@@ -36,27 +36,27 @@
     .skip { position:absolute; left:1rem; top:-100px; padding:.5rem 1rem; background:var(--paper); z-index:10; }
     .skip:focus { top:1rem; }
     .eyebrow, .meta, nav, .section-label, .paper-link, .chart-controls, .legend, .axis-label, footer { font-family:Arial,Helvetica,sans-serif; }
-    .eyebrow, .section-label { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; }
-    header { padding-top:30px; }
+    .eyebrow, .section-label { font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; }
+    header { padding-top:24px; }
     .topline { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; border-bottom:1px solid var(--ink); padding-bottom:10px; gap:20px; }
     .topline span { font-size:12px; color:var(--muted); letter-spacing:.08em; }
     .repo-link { font-family:Arial,Helvetica,sans-serif; font-size:13px; white-space:nowrap; text-decoration:none; }
     .repo-link:hover { text-decoration:underline; }
-    .masthead { text-align:center; padding:23px 0 21px; }
+    .masthead { text-align:center; padding:18px 0; }
     .masthead-title { font-family:'Libre Caslon Text',Georgia,serif; margin:0; font-size:clamp(1.9rem,4vw,3rem); font-weight:700; letter-spacing:-.025em; line-height:1.12; }
     .masthead p:not(.masthead-title) { margin:8px 0 0; font-size:15px; font-style:italic; color:var(--muted); }
     .edition { display:flex; justify-content:space-between; gap:16px; border-top:3px double var(--ink); border-bottom:1px solid var(--ink); padding:11px 0; font-size:12px; }
     .edition .meta { font-size:12px; letter-spacing:.07em; text-transform:uppercase; }
     nav { display:flex; gap:25px; align-items:center; font-size:13px; }
     nav a { text-decoration:none; }
-    .lead { display:grid; grid-template-columns: .84fr 1.35fr; gap:38px; padding:34px 0 32px; }
-    .lead-copy { padding-right:30px; border-right:1px solid var(--rule); }
+    .lead { display:grid; grid-template-columns: 1.08fr 1fr; gap:32px; align-items:center; padding:30px 0; }
+    .lead-copy { min-width:0; }
     .lead .eyebrow { color:var(--accent); }
     h1 { margin:12px 0 18px; font-size:clamp(1.8rem,2.7vw,2.15rem); line-height:1.12; letter-spacing:-.035em; font-weight:500; }
-    .dek { font-size:18px; line-height:1.5; margin:0 0 20px; color:var(--muted); }
+    .dek { font-size:16px; line-height:1.5; margin:0 0 12px; color:var(--ink); }
     .byline { margin:0 0 16px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-family:Arial,Helvetica,sans-serif; }
-    .lead-copy p.explanation { color:var(--muted); font-size:16px; }
-    .paper-link { display:inline-block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+    .lead-copy p.explanation { color:var(--muted); font-size:15px; line-height:1.55; margin:0 0 18px; }
+    .paper-link { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.01em; }
     .lead-figure { margin:0; min-width:0; }
     .figure-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; }
     .figure-heading h2 { font-size:21px; line-height:1.3; font-weight:500; margin:0; letter-spacing:-.02em; }
@@ -69,7 +69,7 @@
     .legend { display:flex; flex-wrap:wrap; gap:20px; font-size:12px; color:var(--muted); margin:4px 0 10px 48px; }
     .legend span { display:flex; align-items:center; gap:7px; }
     .legend i { display:inline-block; width:22px; border-top:2px solid var(--ink); }
-    .legend .theory { border-color:#d88b80; border-top-width:5px; border-top-style:solid; }
+    .legend .theory { border-color:var(--accent); border-top-width:5px; border-top-style:solid; }
     figcaption { font-size:14px; line-height:1.5; color:var(--muted); margin-top:15px; }
     .findings { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--ink); border-bottom:3px double var(--ink); padding:20px 0; }
     .finding { padding:0 27px; border-left:1px solid var(--rule); }
@@ -77,19 +77,19 @@
     .finding:last-child { padding-right:0; }
     .finding strong { font-size:27px; font-variant-numeric:tabular-nums; font-weight:500; line-height:1.1; letter-spacing:-.03em; display:block; }
     .finding p { font-size:15px; line-height:1.45; margin:7px 0 0; color:var(--muted); }
-    .section-header { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:26px 0 21px; }
+    .section-header { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:22px 0 18px; border-top:2px solid var(--ink); }
     .section-header p { margin:0; color:var(--muted); font-size:14px; font-style:italic; }
     h2.section-label { margin:0; }
-    .papers { display:grid; grid-template-columns:repeat(2,1fr); gap:28px; padding-bottom:30px; }
+    .papers { display:grid; grid-template-columns:repeat(2,1fr); gap:24px 28px; padding-bottom:26px; }
     .paper { display:flex; flex-direction:column; padding-right:28px; border-right:1px solid var(--rule); min-width:0; }
     .paper:nth-child(even) { padding-right:0; border-right:0; }
-    .paper .meta { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.09em; }
-    .paper h3 { font-size:22px; line-height:1.25; text-wrap:pretty; font-weight:500; letter-spacing:-.025em; margin:11px 0 12px; }
+    .paper .meta { color:var(--muted); font-size:12px; letter-spacing:.02em; }
+    .paper h3 { font-size:22px; line-height:1.18; text-wrap:pretty; font-weight:500; letter-spacing:-.025em; margin:8px 0 10px; }
     .paper h3 a { text-decoration:none; }
-    .paper p { font-size:16px; line-height:1.6; margin:0 0 18px; }
-    .paper .paper-link { margin-top:auto; align-self:flex-start; }
-    .paper .associated-derivation { margin-top:8px; }
-    .paper .math { font-size:16px; text-align:center; padding:8px 0 16px; }
+    .paper p { font-size:15px; line-height:1.5; margin:0 0 12px; }
+    .paper .paper-actions { margin-top:auto; }
+
+    .paper .math { font-size:16px; text-align:center; padding:2px 0 12px; }
     .analysis { border-top:3px double var(--ink); display:grid; grid-template-columns:1.2fr 1fr; gap:40px; padding:30px 0 34px; }
     .analysis h2 { font-size:25px; font-weight:500; letter-spacing:-.025em; line-height:1.22; margin:10px 0 16px; }
     .analysis p { font-size:16px; margin:0 0 14px; }
@@ -104,26 +104,150 @@
     @media(max-width:650px) { .sheet { padding:0 20px; } header { padding-top:16px; } .masthead { padding:18px 0; } .masthead-title { font-size:30px; letter-spacing:-.025em; } .masthead p:not(.masthead-title) { font-size:14px; } .edition { flex-direction:column; align-items:center; gap:7px; } nav { gap:22px; } .lead { grid-template-columns:1fr; gap:28px; padding-top:27px; } .lead-copy { padding:0 0 25px; border-right:0; border-bottom:1px solid var(--rule); } h1 { font-size:32px; max-width:450px; } .dek { font-size:18px; } .findings { gap:0; } .finding { padding:0 12px; } .finding strong { font-size:24px; } .finding p { font-size:13px; } .section-header { align-items:flex-start; } .section-header p { max-width:150px; text-align:right; font-size:13px; } .papers { grid-template-columns:1fr; gap:0; padding-bottom:8px; } .paper { padding:22px 0; border:0; border-top:1px solid var(--rule); } .paper:last-child { padding:22px 0; border-top:1px solid var(--rule); } .paper h3 { font-size:23px; } .paper .math { padding:0 0 12px; } .analysis { grid-template-columns:1fr; gap:20px; } .theorem { padding:22px 0 0; border-left:0; border-top:1px solid var(--rule); } footer { flex-direction:column; gap:4px; } }
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
     @media print { body { background:white; font-size:11pt; } .sheet { max-width:none; padding:0; } nav,.chart-controls { display:none; } .lead { gap:20px; } h1 { font-size:36pt; } .paper,.analysis { break-inside:avoid; } a { text-decoration:none; } }
+
+    h1 a { text-decoration:none; }
+    .feature-plot { width:100%; height:auto; display:block; mix-blend-mode:multiply; }
+    .paper-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding-top:8px; }
+    .paper-actions a { color:var(--accent); text-decoration-color:var(--rule); }
+    .paper-actions a:hover { text-decoration-color:var(--accent); }
+    .paper-actions a:first-child { text-decoration-thickness:2px; }
+    .source-link { display:inline-block; font:12px Arial,Helvetica,sans-serif; color:var(--muted); text-decoration:none; }
+    .source-link:hover { color:var(--accent); text-decoration:underline; }
+    .lead-copy > .source-link { margin-top:10px; }
+    .paper-extras { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:9px; }
+    .paper .math { overflow-x:auto; }
+    .experiment { border-top:2px solid var(--ink); display:grid; grid-template-columns:1.45fr .65fr; gap:34px; padding:26px 0; align-items:center; }
+    .experiment .findings { display:block; border:0; padding:0; }
+    .experiment .finding { border-left:0; border-top:1px solid var(--rule); padding:15px 0; }
+    .experiment .finding:first-child { border-top:0; }
+    @media(min-width:651px) {
+      .paper:last-child { grid-column:1 / -1; border-right:0; padding-right:0; padding-top:18px; border-top:1px solid var(--rule); }
+      .paper:last-child p { max-width:650px; }
+    }
+    @media(max-width:850px) {
+      .lead { grid-template-columns:1fr 1fr; gap:24px; }
+      .lead-copy { padding-right:0; }
+      .dek { font-size:16px; }
+    }
+    @media(max-width:650px) {
+      .lead { grid-template-columns:1fr; gap:20px; padding:24px 0; }
+      .lead-copy { padding:0; border:0; }
+      .dek { font-size:16px; }
+      .paper { padding:18px 0; }
+      .paper h3 { font-size:21px; }
+      .paper:last-child { padding:18px 0; }
+      .experiment { grid-template-columns:1fr; gap:16px; padding:22px 0; }
+      .experiment .findings { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--rule); }
+      .experiment .finding { border:0; padding:12px 9px; }
+      .experiment .finding:first-child { padding-left:0; }
+      .experiment .finding:last-child { padding-right:0; }
+    }
   </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="sheet">
   <header>
-    <div class="topline"><span class="eyebrow">Exact reproduction &amp; minimum support</span><a class="repo-link" href="https://github.com/jonland82/covariate-contributions">GitHub repository</a></div>
+    <div class="topline"><span class="eyebrow">Minimum support &amp; feature selection</span><a class="repo-link" href="https://github.com/jonland82/covariate-contributions">GitHub repository</a></div>
     <div class="masthead"><p class="masthead-title">Covariate Contributions</p><p>A study in how much can be preserved with less.</p></div>
     <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 9, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
   </header>
   <main id="main">
-    <section class="lead" aria-labelledby="lead-title">
+    <section id="papers" class="lead" aria-labelledby="lead-title">
       <div class="lead-copy">
-        <span class="eyebrow">The question of minimum support</span>
-        <h1 id="lead-title">Exact sums.<br>Minimum support.</h1>
-        <p class="dek">Exact reproduction with the fewest possible terms.</p>
-        <p class="byline">Research by J. R. Landers</p>
-        <p class="explanation">Keep the original values, choose a few, and reassign their weights. The smallest number needed to reproduce a target exactly is the <em>minimum support</em>, \(c^\star\).</p>
-        <a class="paper-link" href="papers/exact_sparsification/exact_sparsification.pdf">Read the main paper <span aria-hidden="true">&nbsp;&middot;&nbsp;</span> PDF</a>
+        <span class="eyebrow">Local explanations and global prediction</span>
+        <h1 id="lead-title"><a href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Local Attribution Support and Global Predictor Width</a></h1>
+        <p class="dek">When can a small local explanation identify a shared set of predictive features?</p>
+        <p class="explanation">Positive explanations alone leave global width undetermined. Under independent additive contributions with a common standardized shape, selection frequencies give the optimal global feature ranking.</p>
+        <div class="paper-actions">
+          <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Full paper &middot; PDF</a>
+          <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count_one_page.pdf">One-page summary</a>
+        </div>
+        <a class="source-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.tex">LaTeX source</a>
       </div>
+      <figure class="lead-figure">
+        <img class="feature-plot" src="experiments/support_width/local_global/manuscript_figures/heldout_feature_counts.png" width="1587" height="700" alt="Local and shared feature counts for breast-cancer, digits, and independent Gaussian logistic models. Small local supports accompany different shared reconstruction widths.">
+        <figcaption>Held-out logistic models at local target \(y=2\) and 5% allowed reconstruction error. Local support averages over feasible test rows. Bars show the range of validation-selected widths across three splits; the gold marker gives the exact Gaussian population optimum.</figcaption>
+      </figure>
+    </section>
+    <section id="more-papers" aria-labelledby="papers-title">
+      <div class="section-header"><h2 id="papers-title" class="section-label">Further papers</h2><p>Theory, experiments, and derivations.</p></div>
+      <div class="papers">
+        <article class="paper">
+          <span class="meta">Boolean feature pruning &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/feature_pruning_bridge/feature_pruning_bridge.pdf">Scalar Capacity and Feature Pruning</a></h3>
+          <p>For degree-\(d\) Boolean functions under uniform independent inputs, retaining the most influential features gives a factor-\(d\) guarantee for optimal squared reconstruction error.</p>
+          <div class="math">\(\delta(J_{\rm top})\le d\,\min_{|J|=k}\delta(J)\)</div>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/feature_pruning_bridge/feature_pruning_bridge.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/feature_pruning_bridge/feature_pruning_bridge_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/feature_pruning_bridge/feature_pruning_bridge.tex">LaTeX source</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Growing width &nbsp; / &nbsp; 4 pages</span>
+          <h3><a href="papers/support_width_note/support_width_note.pdf">Minimum Support Under Growing Width</a></h3>
+          <p>Feasibility selection and order statistics explain the rise and fall in minimum support. SHAP experiments examine how attribution scale changes with model width.</p>
+          <div class="math">\(m_N=\mathbb{E}[c^\star\mid F_N]\)</div>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/support_width_note/support_width_note.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/support_width_note/support_width_note_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/support_width_note/support_width_note.tex">LaTeX source</a> <a class="source-link" href="experiments/support_width/shap_width/results/data/shape_table_y2.csv" download>Width diagnostic &middot; CSV</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Exact derivation &nbsp; / &nbsp; 2 pages</span>
+          <h3><a href="papers/conditional_mean_support_note/conditional_mean_support_note.pdf">Exact Mean Minimum Support Among Feasible Lists</a></h3>
+          <p>Nested capacity-failure probabilities give the conditional support distribution and mean, with an exact finite-sum formula for uniform candidates.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/conditional_mean_support_note/conditional_mean_support_note.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/conditional_mean_support_note/conditional_mean_support_note_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/conditional_mean_support_note/conditional_mean_support_note.tex">LaTeX source</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Capacity theory &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/exact_sparsification/exact_sparsification.pdf">Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums</a></h3>
+          <p>A selected set reproduces a target exactly when its total capacity reaches it. The paper gives a sharp lower bound and an optimal finite-pool selection rule.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/exact_sparsification/exact_sparsification.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/exact_sparsification/exact_sparsification_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/exact_sparsification/exact_sparsification.tex">LaTeX source</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Random candidates &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/random_subset_support_note/random_subset_support_note.pdf">Minimum Support for Independent Random Candidates</a></h3>
+          <p>Across 50,000 independent uniform lists, feasibility rises while conditional mean support first rises and then approaches its lower bound.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/random_subset_support_note/random_subset_support_note.tex">LaTeX source</a> <a class="source-link" href="explorers/support-landscape.html">Explore in 3D</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Working derivation &nbsp; / &nbsp; 5 pages</span>
+          <h3><a href="papers/local_global_support_gap/local_global_support_gap.pdf">Why Local Minimum Support Can Be Much Smaller than Global Predictor Width</a></h3>
+          <p>At constant output variance, local support can grow as the square root of width while global feature count grows linearly. Participation frequencies also give shared local-coverage bounds.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/local_global_support_gap/local_global_support_gap.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/local_global_support_gap/local_global_support_gap_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/local_global_support_gap/local_global_support_gap.tex">LaTeX source</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Companion &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/c_star_companion_note/c_star_companion_note.pdf">Understanding and Computing the Minimum Support \(c^\star\)</a></h3>
+          <p>A step-by-step derivation, an optimal sorting algorithm, and a worked example show how to find the smallest support and choose its weights.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/c_star_companion_note/c_star_companion_note.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/c_star_companion_note/c_star_companion_note_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/c_star_companion_note/c_star_companion_note.tex">LaTeX source</a></div>
+        </article>
+      </div>
+    </section>
+    <section class="experiment" aria-labelledby="chart-heading">
       <figure class="lead-figure" aria-labelledby="chart-heading">
         <div class="figure-heading"><h2 id="chart-heading">Minimum support as the candidate count grows</h2></div>
         <div class="chart-controls" role="group" aria-label="Choose an experiment measure">
@@ -136,90 +260,11 @@
         <figcaption id="chart-caption" aria-live="polite">The conditional mean first rises, then approaches three. The experiment peaks at \(N=7\); the exact population mean peaks at \(N=6\).</figcaption>
         <noscript><p>JavaScript is needed for this chart. <a href="experiments/random_subset_support/results/figures/support_by_N.png">View the saved support figure</a>.</p></noscript>
       </figure>
-    </section>
     <div class="findings" aria-label="Experiment at a glance">
       <div class="finding"><strong>50,000</strong><p>Independent lists.<br>1,000 at each candidate count.</p></div>
       <div class="finding"><strong>95.2%</strong><p>Of feasible lists need only three values at \(N=20\).</p></div>
       <div class="finding"><strong>3</strong><p>The universal lower bound for \(B=1\) and \(y=2.4\).</p></div>
     </div>
-    <section id="papers" aria-labelledby="papers-title">
-      <div class="section-header"><h2 id="papers-title" class="section-label">The papers</h2><p>Full papers and one-page summaries.</p></div>
-      <div class="papers">
-        <article class="paper">
-          <span class="meta">Local to global &nbsp; / &nbsp; 10 pages</span>
-          <h3><a href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Local Attribution Support and Global Predictor Width</a></h3>
-          <p>Under independent additive contributions with a common shape, local selection frequencies recover the optimal global feature ranking. Robustness and finite-sample bounds quantify departures.</p>
-          <div class="math">\(p_i>p_j\ \Longleftrightarrow\ s_i>s_j\)</div>
-          <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.tex">LaTeX source</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Growing width &nbsp; / &nbsp; 4 pages</span>
-          <h3><a href="papers/support_width_note/support_width_note.pdf">Minimum Support Under Growing Width</a></h3>
-          <p>Feasibility selection and order statistics explain the rise and fall in minimum support. SHAP experiments examine how attribution scale changes with model width.</p>
-          <div class="math">\(m_N=\mathbb{E}[c^\star\mid F_N]\)</div>
-          <a class="paper-link" href="papers/support_width_note/support_width_note.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/support_width_note/support_width_note_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/support_width_note/support_width_note.tex">LaTeX source</a>
-          <a class="paper-link associated-derivation" href="experiments/support_width/shap_width/results/data/shape_table_y2.csv" download>Width diagnostic &middot; CSV</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Capacity theory &nbsp; / &nbsp; 3 pages</span>
-          <h3><a href="papers/exact_sparsification/exact_sparsification.pdf">Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums</a></h3>
-          <p>A selected set reproduces a target exactly when its total capacity reaches it. The paper gives a sharp lower bound and an optimal finite-pool selection rule.</p>
-          <div class="math">\(\displaystyle\sum_{i\in S}x_i\ge y\)</div>
-          <a class="paper-link" href="papers/exact_sparsification/exact_sparsification.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/exact_sparsification/exact_sparsification_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/exact_sparsification/exact_sparsification.tex">LaTeX source</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Companion &nbsp; / &nbsp; 3 pages</span>
-          <h3><a href="papers/c_star_companion_note/c_star_companion_note.pdf">Understanding and Computing the Minimum Support \(c^\star\)</a></h3>
-          <p>A step-by-step derivation, an optimal sorting algorithm, and a worked example show how to find the smallest support and choose its weights.</p>
-          <div class="math">\(c^\star=\min\{c:A_c\ge y\}\)</div>
-          <a class="paper-link" href="papers/c_star_companion_note/c_star_companion_note.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/c_star_companion_note/c_star_companion_note_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/c_star_companion_note/c_star_companion_note.tex">LaTeX source</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Random candidates &nbsp; / &nbsp; 3 pages</span>
-          <h3><a href="papers/random_subset_support_note/random_subset_support_note.pdf">Minimum Support for Independent Random Candidates</a></h3>
-          <p>Across 50,000 independent uniform lists, feasibility rises while conditional mean support first rises and then approaches its lower bound.</p>
-          <div class="math">\(c^\star\ge\lceil y/B\rceil\)</div>
-          <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/random_subset_support_note/random_subset_support_note_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/random_subset_support_note/random_subset_support_note.tex">LaTeX source</a>
-          <a class="paper-link associated-derivation" href="explorers/support-landscape.html">Explore in 3D</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Exact derivation &nbsp; / &nbsp; 2 pages</span>
-          <h3><a href="papers/conditional_mean_support_note/conditional_mean_support_note.pdf">Exact Mean Minimum Support Among Feasible Lists</a></h3>
-          <p>Nested capacity-failure probabilities give the conditional support distribution and mean, with an exact finite-sum formula for uniform candidates.</p>
-          <div class="math">\(q_N=\mathbb{P}(F_N),\quad m_N=\mathbb{E}[c^\star\mid F_N]\)</div>
-          <a class="paper-link" href="papers/conditional_mean_support_note/conditional_mean_support_note.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/conditional_mean_support_note/conditional_mean_support_note_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/conditional_mean_support_note/conditional_mean_support_note.tex">LaTeX source</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Boolean feature pruning &nbsp; / &nbsp; 3 pages</span>
-          <h3><a href="papers/feature_pruning_bridge/feature_pruning_bridge.pdf">Scalar Capacity and Feature Pruning</a></h3>
-          <p>For degree-\(d\) Boolean functions under uniform independent inputs, retaining the most influential features gives a factor-\(d\) guarantee for optimal squared reconstruction error.</p>
-          <div class="math">\(\delta(J_{\rm top})\le d\,\min_{|J|=k}\delta(J)\)</div>
-          <a class="paper-link" href="papers/feature_pruning_bridge/feature_pruning_bridge.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/feature_pruning_bridge/feature_pruning_bridge_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/feature_pruning_bridge/feature_pruning_bridge.tex">LaTeX source</a>
-        </article>
-        <article class="paper">
-          <span class="meta">Working derivation &nbsp; / &nbsp; 5 pages</span>
-          <h3><a href="papers/local_global_support_gap/local_global_support_gap.pdf">Why Local Minimum Support Can Be Much Smaller than Global Predictor Width</a></h3>
-          <p>At constant output variance, local support can grow as the square root of width while global feature count grows linearly. Participation frequencies also give shared local-coverage bounds.</p>
-          <div class="math">\(m_N\asymp\sqrt{N},\quad k_\varepsilon\asymp N\)</div>
-          <a class="paper-link" href="papers/local_global_support_gap/local_global_support_gap.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/local_global_support_gap/local_global_support_gap_one_page.pdf">One-page summary &middot; PDF</a>
-          <a class="paper-link associated-derivation" href="papers/local_global_support_gap/local_global_support_gap.tex">LaTeX source</a>
-        </article>
-      </div>
     </section>
     <section id="analysis" class="analysis" aria-labelledby="analysis-title">
       <div>
@@ -280,7 +325,7 @@
     node('text',{x:(left+right)/2,y:312,'text-anchor':'middle'},'Number of candidates, N');
     node('text',{x:left,y:13},metric==='mean'?'Mean minimum support':'Probability');
     const exact={mean:'exactMean',three:'exactThree',feasible:'exactFeasible'}[metric];
-    for (const [key,color] of [[exact,'#d88b80'],[metric,'#25251f']]) {
+    for (const [key,color] of [[exact,'#155a52'],[metric,'#25251f']]) {
       const valid=data.filter(d=>d[key]!==null);
       node('path',{d:valid.map((d,i)=>(i?'L':'M')+x(d.n).toFixed(2)+','+y(d[key]).toFixed(2)).join(' '),
         fill:'none',stroke:color,'stroke-width':key===metric?2.6:5.5,'stroke-linecap':'round','stroke-linejoin':'round'});
