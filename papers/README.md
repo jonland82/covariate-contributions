@@ -1,0 +1,16 @@
+# Paper ranking
+
+Ranked by the strength of the current contributions, with overlap between manuscripts taken into account. The novelty of the leading results still needs scrutiny against the closest literature.
+
+| Rank | Paper | Assessment |
+| --- | --- | --- |
+| 1 | [Local Attribution Support and Global Predictor Width](from_local_support_to_feature_count/from_local_support_to_feature_count.pdf) | The most developed research paper. The impossibility construction motivates the assumptions behind the optimal frequency-ranking theorem, followed by robustness and finite-sample results. The main limitations are independence, the common contribution shape, and loose perturbation bounds. |
+| 2 | [Scalar Capacity and Feature Pruning](feature_pruning_bridge/feature_pruning_bridge.pdf) | The cleanest compact result. Ranking by influence gives a factor-d guarantee for squared reconstruction error in degree-d Boolean functions under uniform independent inputs. The Fourier argument is short, and the guarantee answers a concrete selection question. |
+| 3 | [Minimum Support Under Growing Width](support_width_note/support_width_note.pdf) | The clearest account of an observed phenomenon. Feasibility selection, order statistics, and target slack explain different parts of the support curve. The SHAP experiments extend the question to fitted models, though their evaluation uses the fitting observations. |
+| 4 | [Exact Mean Minimum Support Among Feasible Lists](conditional_mean_support_note/conditional_mean_support_note.pdf) | A useful exact calculation. The uniform order-statistic formula makes the conditional support distribution and mean computable. The tail-sum derivation of the mean is standard, so the value lies in the explicit formula and its application. |
+| 5 | [Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums](exact_sparsification/exact_sparsification.pdf) | Establishes the foundation for the collection. The capacity criterion and sorting rule are elementary but precise. The infinite-support example adds an important qualification to the universal lower bound. |
+| 6 | [Minimum Support for Independent Random Candidates](random_subset_support_note/random_subset_support_note.pdf) | A useful simulation study of conditioning on feasibility. It explains why the conditional mean can rise even though adding candidates to any fixed feasible list cannot increase its minimum support. The contribution is mainly illustrative. |
+| 7 | [Why Local Minimum Support Can Be Much Smaller than Global Predictor Width](local_global_support_gap/local_global_support_gap.pdf) | Contains useful separation examples and coverage bounds. Much of its research content is incorporated and strengthened in the first-ranked paper. It serves best as a working derivation. |
+| 8 | [Understanding and Computing the Minimum Support c*](c_star_companion_note/c_star_companion_note.pdf) | A teaching companion with a derivation, algorithm, and worked example. It adds exposition rather than substantial new results beyond the foundational paper. |
+
+The first three are the strongest candidates for development as separate research papers. The first has the broadest theoretical scope, the second has the most concise guarantee, and the third offers the clearest explanation of the empirical support curve.
