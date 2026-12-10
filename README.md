@@ -6,6 +6,19 @@ We study how few contributions can preserve a scalar output, when local explanat
 
 The collection contains nine papers and notes, each with a one-page summary covering its question, contributions, main equations, argument, and takeaways. The site also includes an interactive 3D explorer, a 50,000-list experiment, and SHAP attribution studies.
 
+## Questions and takeaways
+
+| Question | Takeaway |
+| --- | --- |
+| **How few contributions can reproduce one prediction?** | Under the weight limits studied, take the largest contributions pointing toward the target, then trim the last weight. This gives the smallest support. |
+| **Why can average support rise before falling as more candidates become available?** | More candidates initially bring in newly feasible lists that need more terms. Later, large candidates become easier to find. We have exact formulas for uniform random candidates. |
+| **Do small explanations imply that one small feature set works everywhere?** | No. Different examples can rely on different features. Tiny individual explanations can coexist with a large global feature requirement. |
+| **When can feature rankings guide selection?** | We have an exact ranking guarantee when contributions are independent and share a common distribution shape. For certain yes/no models with limited interactions, influence ranking has an approximation guarantee. |
+| **Can a training example's sparse rule predict a nearby unseen example?** | Sometimes. Omitted contributions must remain balanced between examples. Low-dimensional structure can help; certain independent-Gaussian settings defeat nearest-example transfer. Breast-cancer experiments worked best. |
+| **Can classification remain accurate when reconstructed predictions differ?** | Yes. Getting the class right requires less precision than matching the model's exact score. Digits showed this clearly. |
+| **Does using fewer contributions make prediction cheaper?** | Not automatically. Retrieval currently examines all features, and tree experiments still compute full query explanations. |
+| **Have we identified the feature set that minimizes training loss?** | No. Most results concern reproducing a frozen model. Optimal feature selection after retraining on labels remains open. |
+
 ## Papers, ranked by significance and interestingness
 
 This editorial ranking weighs conceptual interest, substantive results, and independent contribution, discounting overlap. The transfer paper has the highest research potential; the local-to-global paper is the most mature. Novelty remains provisional. [Detailed assessments](papers/README.md).

@@ -116,6 +116,12 @@
     .lead-copy > .source-link { margin-top:10px; }
     .paper-extras { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:9px; }
     .paper .math { overflow-x:auto; }
+    .questions { border-top:2px solid var(--ink); padding:24px 0 28px; }
+    .questions .section-header { padding:0 0 16px; }
+    .qa-list { margin:0; }
+    .qa-item { display:grid; grid-template-columns:1fr 1.5fr; gap:28px; padding:16px 0; border-top:1px solid var(--rule); }
+    .qa-item dt { font-size:18px; line-height:1.35; font-weight:500; }
+    .qa-item dd { margin:0; font-size:15px; line-height:1.55; color:var(--muted); }
     .experiment { border-top:2px solid var(--ink); display:grid; grid-template-columns:1.45fr .65fr; gap:34px; padding:26px 0; align-items:center; }
     .experiment .findings { display:block; border:0; padding:0; }
     .experiment .finding { border-left:0; border-top:1px solid var(--rule); padding:15px 0; }
@@ -136,6 +142,8 @@
       .paper { padding:18px 0; }
       .paper h3 { font-size:21px; }
       .paper:last-child { padding:18px 0; }
+      .qa-item { grid-template-columns:1fr; gap:7px; padding:15px 0; }
+      .qa-item dt { font-size:19px; }
       .experiment { grid-template-columns:1fr; gap:16px; padding:22px 0; }
       .experiment .findings { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--rule); }
       .experiment .finding { border:0; padding:12px 9px; }
@@ -150,7 +158,7 @@
   <header>
     <div class="topline"><span class="eyebrow">Minimum support &amp; feature selection</span><a class="repo-link" href="https://github.com/jonland82/covariate-contributions">GitHub repository</a></div>
     <div class="masthead"><p class="masthead-title">Covariate Contributions</p><p>A study in how much can be preserved with less.</p></div>
-    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 10, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
+    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 10, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#questions">Questions</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
   </header>
   <main id="main">
     <section id="papers" class="lead" aria-labelledby="lead-title">
@@ -257,6 +265,43 @@
           <div class="paper-extras"><a class="source-link" href="papers/c_star_companion_note/c_star_companion_note.tex">LaTeX source</a></div>
         </article>
       </div>
+    </section>
+    <section id="questions" class="questions" aria-labelledby="questions-title">
+      <div class="section-header"><h2 id="questions-title" class="section-label">Questions and takeaways</h2><p>The main findings across the nine papers.</p></div>
+      <dl class="qa-list">
+        <div class="qa-item">
+          <dt>How few contributions can reproduce one prediction?</dt>
+          <dd>Under the weight limits studied, take the largest contributions pointing toward the target, then trim the last weight. This gives the smallest support.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>Why can average support rise before falling as more candidates become available?</dt>
+          <dd>More candidates initially bring in newly feasible lists that need more terms. Later, large candidates become easier to find. We have exact formulas for uniform random candidates.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>Do small explanations imply that one small feature set works everywhere?</dt>
+          <dd>No. Different examples can rely on different features. Tiny individual explanations can coexist with a large global feature requirement.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>When can feature rankings guide selection?</dt>
+          <dd>We have an exact ranking guarantee when contributions are independent and share a common distribution shape. For certain yes/no models with limited interactions, influence ranking has an approximation guarantee.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>Can a training example's sparse rule predict a nearby unseen example?</dt>
+          <dd>Sometimes. Omitted contributions must remain balanced between examples. Low-dimensional structure can help; certain independent-Gaussian settings defeat nearest-example transfer. Breast-cancer experiments worked best.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>Can classification remain accurate when reconstructed predictions differ?</dt>
+          <dd>Yes. Getting the class right requires less precision than matching the model's exact score. Digits showed this clearly.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>Does using fewer contributions make prediction cheaper?</dt>
+          <dd>Not automatically. Retrieval currently examines all features, and tree experiments still compute full query explanations.</dd>
+        </div>
+        <div class="qa-item">
+          <dt>Have we identified the feature set that minimizes training loss?</dt>
+          <dd>No. Most results concern reproducing a frozen model. Optimal feature selection after retraining on labels remains open.</dd>
+        </div>
+      </dl>
     </section>
     <section class="experiment" aria-labelledby="chart-heading">
       <figure class="lead-figure" aria-labelledby="chart-heading">
