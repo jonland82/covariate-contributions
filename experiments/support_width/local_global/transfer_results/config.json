@@ -1,0 +1,24 @@
+{
+  "seeds": [
+    17,
+    43,
+    89
+  ],
+  "benchmark": "Same datasets, splits, feature subsets and reference settings as local_global.py",
+  "target": "Signed logit residual, represented exactly by same-sign SHAP terms with weights in [0,1]",
+  "metrics": [
+    "standardized Euclidean",
+    "training-only Ledoit-Wolf Mahalanobis"
+  ],
+  "selection": "Minimum validation NMSE among the two distances; no test tuning",
+  "query_evaluation": "Frozen weights times signed query SHAP plus common reference baseline",
+  "cost": "TreeSHAP requires full reference; logistic evaluation can use selected coordinates after full-input routing",
+  "controls": [
+    "nearest donor logit",
+    "random donor transfer and logit",
+    "shared mean-absolute-SHAP OLS/ridge at mean training support budget",
+    "constant",
+    "full reference",
+    "query-specific exact support oracle"
+  ]
+}

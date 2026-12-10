@@ -1,0 +1,14 @@
+{
+  "cases": 81,
+  "checks": [
+    "training reconstruction",
+    "minimum support",
+    "SHAP additivity",
+    "transfer error decomposition",
+    "reference benchmark agreement",
+    "disjoint splits",
+    "training-only donor indices",
+    "saved-prediction NMSE agreement",
+    "validation-only distance selection"
+  ]
+}

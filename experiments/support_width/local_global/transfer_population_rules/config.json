@@ -1,0 +1,35 @@
+{
+  "seed": 20261211,
+  "replicates": 8,
+  "nquery": 1024,
+  "gaussian_widths": [
+    32,
+    64,
+    128,
+    256,
+    512
+  ],
+  "gaussian_library_sizes": [
+    256,
+    1024
+  ],
+  "low_dimensional_width": 30,
+  "intrinsic_dimensions": [
+    1,
+    2,
+    4
+  ],
+  "low_dimensional_library_sizes": [
+    16,
+    32,
+    64,
+    128,
+    256,
+    512
+  ],
+  "gaussian_predictor": "sum(x)/sqrt(N), population variance one",
+  "latent_distribution": "Uniform([-1,1]^d), X=UZ, orthonormal U",
+  "latent_predictor": "beta=sqrt(3)*U[:,0]+3*v, unit v orthogonal to U; population variance one",
+  "retrieval": "Euclidean nearest library row; exact per-row bounded-weight minimum support",
+  "note": "Known frozen predictors; independent library and query; no fitted labels or metric selection"
+}

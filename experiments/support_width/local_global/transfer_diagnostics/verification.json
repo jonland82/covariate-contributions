@@ -1,0 +1,10 @@
+{
+  "cases": 27,
+  "checks": [
+    "reference refit agreement",
+    "stored rule agreement",
+    "stored prediction agreement",
+    "omitted drift identity",
+    "logistic linear drift identity"
+  ]
+}

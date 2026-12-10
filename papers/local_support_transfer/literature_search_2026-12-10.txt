@@ -1,0 +1,122 @@
+Novelty assessment for the local-support transfer note
+=====================================================
+Search date: December 10, 2026.
+
+Assessment
+----------
+The broad algorithmic idea and the low-dimensional nearest-neighbor mechanism
+have substantial precedents. The exact independent-Gaussian minimum-support
+obstruction remains a plausible novel theorem: no matching statement was
+identified in this search. This is a preliminary literature assessment, not
+proof of priority or a substitute for independent checking of our proof.
+
+The precise candidate contribution is:
+For the fixed dense predictor f(x)=sum_j x_j/sqrt(N), independent isotropic
+Gaussian library and query, bounded-weight minimum-support representations
+constructed separately for each library row, and Euclidean nearest-example
+retrieval, log(n_N)=o(N) implies liminf population reconstruction MSE >= 1.
+The constant predictor has MSE 1. Every stored rule interpolates its own row.
+The associated finite-dimensional lower bound and symmetry identity should
+be included in a future theorem-by-theorem comparison.
+
+Closest inspected primary sources
+---------------------------------
+1. Seppalainen, Guo, and Puolamaki, ExplainReduce: generating global
+   explanations from many local explanations, arXiv:2502.10311v2 (2026;
+   original preprint 2025).
+   https://arxiv.org/html/2502.10311v2
+   Full HTML inspected, especially sections 4.3, 5.2, and theorem appendices.
+   Section 5.2 explicitly maps unseen items to proxies associated with the
+   nearest training item in Euclidean feature space. The paper also evaluates
+   local-model loss on neighbors. This is a direct precedent for retrieval and
+   reuse of local explanations. Its displayed theoretical guarantees concern
+   greedy proxy selection; I did not find our Gaussian risk obstruction.
+
+2. Li, Nagarajan, Plumb, and Talwalkar, A Learning Theoretic Perspective
+   on Local Explainability, ICLR 2021, arXiv:2011.01205.
+   https://arxiv.org/pdf/2011.01205
+   Full preprint inspected, including Theorem 2 and the appendix formulations.
+   Studies generalization of explanations through mirrored neighborhood
+   fidelity and complexity bounds. It directly precedes the broader question
+   of local explanation validity on unseen examples. The setting and bounds
+   differ from our pointwise minimum-support Gaussian lower bound.
+
+3. Kpotufe, k-NN Regression Adapts to Local Intrinsic Dimension,
+   NeurIPS 2011.
+   https://proceedings.neurips.cc/paper_files/paper/2011/file/05f971b5ec196b8c65b75d2ef8267331-Paper.pdf
+   Full paper inspected, especially Theorem 1 and Lemma 2.
+   Provides intrinsic-dimension nearest-neighbor guarantees, including a
+   dimension-dependent bias bound. Our coverage calculation and noiseless
+   n^(-2/d) squared-distance rate use established nearest-neighbor reasoning.
+   Its noisy regression rates should not be equated with our noiseless
+   frozen-predictor reconstruction rate.
+
+4. Giannella, Instability results for Euclidean distance, nearest neighbor
+   search on high dimensional Gaussian data, Information Processing Letters
+   169, 106115 (2021), DOI:10.1016/j.ipl.2021.106115.
+   https://www.sciencedirect.com/science/article/pii/S0020019021000296
+   Publisher abstract/highlights/preview inspected; full mathematical text
+   was not available through the browsing tool.
+   Gives Gaussian nearest-neighbor distance-instability results involving
+   subexponential/exponential sample-size regimes and covariance geometry.
+   This is a close geometric precursor. The preview does not establish
+   either equivalence to, or absence of, our prediction-risk theorem.
+
+5. Yamada, Takeuchi, Iwata, Shawe-Taylor, and Kaski, Localized Lasso
+   for High-Dimensional Regression, arXiv:1603.06743 (2016).
+   https://arxiv.org/pdf/1603.06743
+   Full preprint inspected, including the prediction procedure near Eq. (7).
+   Learns sparse per-example linear models with network regularization and
+   transfers information to test examples using linked training models.
+   This precedes local sparse prediction. Joint regularization differs from
+   the independent per-row construction required by our Gaussian theorem.
+
+6. Li, Cummings, and Mintz, Optimal Local Explainer Aggregation for
+   Interpretable Prediction, AAAI 2022, original preprint 2020.
+   https://cdn.aaai.org/ojs/21458/21458-13-25471-1-2-20220628.pdf
+   https://arxiv.org/abs/2003.09466
+   Publisher paper excerpt and original abstract inspected.
+   Optimizes local-explainer aggregation with coverage/fidelity tradeoffs.
+   It precedes using local explanations as a predictive aggregate; it is
+   not evidence that our specific Gaussian obstruction has been proved.
+
+7. Bengio, Delalleau, and Le Roux, The Curse of Dimensionality for
+   Local Kernel Machines, technical report 1258 (2005).
+   https://sites.stat.washington.edu/courses/stat527/s14/readings/Bengio_etal.pdf
+   Full report inspected, including the Gaussian-kernel parity lower bound.
+   Establishes broad theoretical limits for local kernel learning, including
+   problems with compact nonlocal solutions requiring many local bases.
+   The generic local-versus-global dimensionality warning is longstanding.
+   Its kernel and parity construction differs from our Gaussian linear target.
+
+8. Plumb et al., Regularizing Black-box Models for Improved
+   Interpretability (ExpO), NeurIPS 2020.
+   https://proceedings.neurips.cc/paper_files/paper/2020/file/770f8e448d07586afbf77bb59f698587-Paper.pdf
+   Full paper inspected, especially fidelity definitions.
+   Explicitly distinguishes neighborhood fidelity from fidelity at a single
+   point and regularizes models to improve explanation quality. The claim
+   that pointwise fidelity is insufficient for neighborhood validity is
+   therefore background rather than a new insight of our note.
+
+Search scope and limitations
+----------------------------
+Searches covered combinations of local explanations, sparse local models,
+minimum support, nearest-neighbor reuse, interpolation, Gaussian linear targets,
+rotational symmetry, intrinsic dimension, and subexponential sample size.
+References in closely related papers were followed into explainer aggregation
+and explanation generalization. Sources above are original papers or publisher
+records; third-party summaries were used only as discovery leads.
+
+This was a focused web search, not an exhaustive citation-database review.
+Full text was unavailable for the particularly relevant Giannella paper.
+No exact-match search can exclude a theorem expressed in different notation
+or subsumed by a broader result. No assertion of novelty is made for the
+elementary residual identity, subspace linear algebra, or coverage upper bound.
+
+Suggested wording
+-----------------
+We establish a Gaussian reconstruction-risk obstruction for Euclidean
+nearest-example transfer of exact per-example minimum-support rules. Related
+work studies intrinsic-dimension nearest-neighbor rates, Gaussian distance
+instability, and local-explanation aggregation; we did not identify this
+particular risk lower bound in the literature examined.

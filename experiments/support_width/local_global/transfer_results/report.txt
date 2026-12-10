@@ -1,0 +1,77 @@
+Cases: 81; each case has train/validation/test splits.
+Distance selected by validation logit NMSE separately for sparse transfer and neighbor copy.
+Signed target: exact training logit minus the common SHAP baseline.
+Tree results require full query TreeSHAP and do not measure sparse inference cost.
+Shared control: mean-absolute-SHAP ranking; OLS/ridge at ceil(mean training support).
+Random controls use one reproducible donor draw per query.
+Full-width means over seeds (NMSE normalized separately within each split):
+                                          test_nmse  test_accuracy  test_label_log_loss  test_mean_support
+dataset       model      method
+breast_cancer logistic   constant            1.0082         0.6257               0.6674             0.0000
+                         neighbor_copy       0.1113         0.9415               0.2462            30.0000
+                         query_oracle        0.0000         0.9708               0.0974             9.4883
+                         reference           0.0000         0.9708               0.0974            30.0000
+                         shared_linear       0.0119         0.9795               0.1154            10.6667
+                         sparse_transfer     0.0387         0.9415               0.1573            10.0205
+              xgb_fixed  constant            1.0046         0.6257               0.8206             0.0000
+                         neighbor_copy       0.1366         0.9474               0.2622            30.0000
+                         query_oracle        0.0000         0.9561               0.1383             8.6813
+                         reference           0.0000         0.9561               0.1383            30.0000
+                         shared_linear       0.1532         0.9298               0.1699            10.0000
+                         sparse_transfer     0.0420         0.9474               0.1603             9.4386
+              xgb_scaled constant            1.0052         0.6257               0.8552             0.0000
+                         neighbor_copy       0.1466         0.9474               0.2902            30.0000
+                         query_oracle        0.0000         0.9561               0.1411             8.1784
+                         reference           0.0000         0.9561               0.1411            30.0000
+                         shared_linear       0.1527         0.9298               0.1597             9.3333
+                         sparse_transfer     0.0510         0.9503               0.1774             8.8480
+digits_ge5    logistic   constant            1.0020         0.5028               0.6944             0.0000
+                         neighbor_copy       0.2489         0.9435               0.1811            61.0000
+                         query_oracle        0.0000         0.9028               0.2585             2.7981
+                         reference           0.0000         0.9028               0.2585            61.0000
+                         shared_linear       0.5020         0.7750               0.5324             3.0000
+                         sparse_transfer     0.1916         0.9343               0.2011             2.9296
+              xgb_fixed  constant            1.0010         0.5028               0.6939             0.0000
+                         neighbor_copy       0.1568         0.9852               0.0651            61.0000
+                         query_oracle        0.0000         0.9657               0.1038             6.7583
+                         reference           0.0000         0.9657               0.1038            61.0000
+                         shared_linear       0.3352         0.8380               0.4042             7.6667
+                         sparse_transfer     0.0687         0.9806               0.0824             7.6917
+              xgb_scaled constant            1.0013         0.5028               0.6959             0.0000
+                         neighbor_copy       0.1691         0.9852               0.0761            61.0000
+                         query_oracle        0.0000         0.9667               0.0956             6.6185
+                         reference           0.0000         0.9667               0.0956            61.0000
+                         shared_linear       0.3973         0.8167               0.5832             7.3333
+                         sparse_transfer     0.0860         0.9787               0.0604             7.5435
+independent60 logistic   constant            1.0007         0.5100               0.6932             0.0000
+                         neighbor_copy       1.0936         0.6122               0.8536            60.0000
+                         query_oracle        0.0000         0.8228               0.3854             3.6083
+                         reference           0.0000         0.8228               0.3854            60.0000
+                         shared_linear       0.8788         0.5644               0.7061             4.0000
+                         sparse_transfer     0.8446         0.6022               0.6805             3.4417
+              xgb_fixed  constant            1.0019         0.5100               0.6930             0.0000
+                         neighbor_copy       1.9283         0.5922               0.7654            60.0000
+                         query_oracle        0.0000         0.7417               0.5268             3.5428
+                         reference           0.0000         0.7417               0.5268            60.0000
+                         shared_linear       0.8609         0.5817               0.6742             6.0000
+                         sparse_transfer     0.8265         0.5900               0.6675             5.2256
+              xgb_scaled constant            1.0016         0.5100               0.6953             0.0000
+                         neighbor_copy       1.9632         0.5878               2.2378            60.0000
+                         query_oracle        0.0000         0.7844               0.5761             3.8361
+                         reference           0.0000         0.7844               0.5761            60.0000
+                         shared_linear       0.8460         0.5989               0.8519             6.0000
+                         sparse_transfer     0.8497         0.5983               0.9185             5.9500
+
+All-width mean NMSE by method:
+method
+constant           1.003485e+00
+neighbor_copy      5.196356e-01
+query_oracle       1.309004e-13
+reference          0.000000e+00
+shared_linear      4.773080e-01
+sparse_transfer    2.710392e-01
+
+Selected distance counts:
+metric
+euclidean      73
+mahalanobis     8

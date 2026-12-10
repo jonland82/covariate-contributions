@@ -1,0 +1,55 @@
+Exploratory full-width diagnostics: 27 cases; three overlapping seeds.
+Reference/rule/prediction reproduction and exact omitted-drift identities checked.
+All-donor losses average every training donor, not a one-draw random control.
+Support-matched donors have count within one of the retrieved donor count.
+Same-residual-sign donor control uses the query reference output: diagnostic oracle.
+SHAP-distance retrieval uses full query explanations; diagnostic, no validation tuning.
+Independent-sign drift is a counterfactual expectation after independently reflecting omitted feature changes.
+Effective rank is trace(C)^2 / trace(C^2) on standardized training inputs.
+Coherence is |sum phi| / sum |phi|; low values mean strong cancellation.
+                          train_effective_rank  support_fraction  test_signed_coherence  neighbor_random_squared_distance_ratio  neighbor_residual_sign_agreement  support_jaccard  transfer_nmse  all_donor_mean_nmse  support_matched_donor_mean_nmse  oracle_same_residual_sign_donor_nmse  shap_distance_transfer_nmse  independent_sign_drift_nmse
+dataset       model
+breast_cancer logistic                  3.8706            0.3340                 0.5890                                  0.1325                            0.9678           0.5941         0.0387               0.2806                           0.1400                                0.2872                       0.0307                       0.0173
+              xgb_fixed                 3.8706            0.3146                 0.6844                                  0.1325                            0.9561           0.6546         0.0420               0.1357                           0.0749                                0.1361                       0.0128                       0.0285
+              xgb_scaled                3.8706            0.2949                 0.6209                                  0.1325                            0.9503           0.6420         0.0510               0.1561                           0.0928                                0.1555                       0.0176                       0.0338
+digits_ge5    logistic                 19.8414            0.0480                 0.1912                                  0.1745                            0.8889           0.4831         0.1916               0.7794                           0.6649                                0.7853                       0.1391                       0.2325
+              xgb_fixed                19.8414            0.1261                 0.4527                                  0.1745                            0.9602           0.5574         0.0687               0.5331                           0.4554                                0.5533                       0.0362                       0.0535
+              xgb_scaled               19.8414            0.1237                 0.3869                                  0.1745                            0.9611           0.5360         0.0860               0.5659                           0.4970                                0.5797                       0.0526                       0.0693
+independent60 logistic                 58.0334            0.0574                 0.1329                                  0.5423                            0.6178           0.0691         0.8446               0.9381                           0.9284                                0.9385                       0.8270                       0.9832
+              xgb_fixed                58.0334            0.0871                 0.1419                                  0.5423                            0.5994           0.0908         0.8265               0.8702                           0.8605                                0.8689                       0.5893                       0.9249
+              xgb_scaled               58.0334            0.0992                 0.1319                                  0.5423                            0.6111           0.0865         0.8497               0.8835                           0.8762                                0.8813                       0.6471                       0.9677
+
+Logistic fixed-rule omitted-variance fractions, observed vs diagonal covariance:
+                        fixed_rule_correlated_variance_fraction  fixed_rule_diagonal_variance_fraction
+dataset       model
+breast_cancer logistic                                 0.276266                               0.450909
+digits_ge5    logistic                                 0.784900                               0.802328
+independent60 logistic                                 0.936799                               0.937161
+
+Full-width accuracy:
+                          transfer_accuracy  reference_accuracy
+dataset       model
+breast_cancer logistic             0.941520            0.970760
+              xgb_fixed            0.947368            0.956140
+              xgb_scaled           0.950292            0.956140
+digits_ge5    logistic             0.934259            0.902778
+              xgb_fixed            0.980556            0.965741
+              xgb_scaled           0.978704            0.966667
+independent60 logistic             0.602222            0.822778
+              xgb_fixed            0.590000            0.741667
+              xgb_scaled           0.598333            0.784444
+
+Logistic NMSE by neighbor-distance quartile (0 = closest):
+dataset        distance_quartile
+breast_cancer  0                    0.014351
+               1                    0.017690
+               2                    0.041015
+               3                    0.080951
+digits_ge5     0                    0.093234
+               1                    0.140415
+               2                    0.194440
+               3                    0.338384
+independent60  0                    0.762132
+               1                    0.775523
+               2                    0.836463
+               3                    1.004362

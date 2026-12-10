@@ -1,0 +1,691 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{papers/local_support_transfer/assets/}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Nearest-Example Transfer of\\Minimum-Support Attribution Rules}
+\author{J. R. Landers}
+\date{Working research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study a particular construction of a local-model library: each training
+example stores a bounded-weight, minimum-support attribution sum that reproduces
+its reference prediction exactly. A query retrieves a nearby example and
+evaluates its stored rule. An exact identity expresses transfer error through
+changes in omitted contributions. For linear contributions near a regular
+$d$-dimensional support, Euclidean retrieval has reconstruction risk at most
+$O(n^{-2/d})$ plus an off-subspace noise term. Conversely, for a fixed dense
+linear signal on independent Gaussian inputs, minimum-support transfer has
+mean squared error with limit inferior at least the constant predictor's error
+when library size is subexponential in dimension. Across 81 fitted benchmark
+configurations, full-width transfer errors averaged over seeds are
+0.039--0.051 on breast cancer, 0.069--0.192 on digits, and 0.826--0.850 on
+independent features, in units of reference-logit variance. Neighborhood and
+support diagnostics distinguish these cases; 224 known-predictor population
+controls examine settings matching the theory. Retrieval of local explanations
+has prior precedents. The specific contribution investigated here is the
+minimum-support construction and its transfer-risk analysis, especially the
+Gaussian obstruction. Tree experiments use full query explanations and
+establish transfer fidelity rather than inference savings.
+\end{abstract}
+
+\section{Introduction}
+A local prediction can have an exact sparse representation even when the
+features required to explain other observations are different. One response
+is to seek a single shared feature subset. Here we investigate a different
+procedure: retain a library of local sparse rules, and retrieve a rule for
+each new input. This allows the active support to change across observations.
+It also makes a new requirement explicit: a rule that reproduces one scalar
+prediction must remain valid when its feature values change.
+
+We analyze bounded-weight minimum-support attribution sums. The construction
+has no fitting error at its own library example. Nevertheless, its prediction
+error at a query depends on the joint changes of all omitted contributions.
+Our low-dimensional guarantee and independent-Gaussian obstruction separate
+two population regimes. The first gives an elementary coverage-based
+sufficient condition. The second shows that pointwise minimum support can be
+too weak a constraint for nearest-example prediction even when every stored
+representation is exact and the original predictor is linear.
+
+Experiments reuse the three datasets and 81 configurations of the local
+attribution support study~\cite{supportstudy}, with reference settings and splits held fixed.
+We compare transferred sums with copying the retrieved logit, random-donor
+rules, and a shared linear reconstruction control. Follow-up diagnostics
+examine neighborhood distances, support agreement, attribution cancellation,
+and fixed-rule sensitivity. Separate population controls use known predictors
+and independent rule libraries, matching assumptions that the fitted
+benchmarks do not exactly satisfy. The aim is to explain when this particular
+sparsification transfers, not to establish optimal training-label loss.
+
+\section{Related work and the scope of the contribution}
+The broad retrieval-and-transfer idea has a direct precedent in
+ExplainReduce~\cite{explainreduce}, which assigns unseen items to local models
+associated with nearby training items in Euclidean feature space. Earlier
+work optimizes collections of local explainers for coverage and
+fidelity~\cite{aggregation}. Localized Lasso~\cite{localizedlasso} learns
+sparse per-example models jointly through a graph and uses linked models for
+test prediction. We instead study independently constructed, exactly
+interpolating minimum-support rules for a frozen predictor.
+
+Neighborhood fidelity is an established criterion for local explanations.
+ExpO~\cite{expo} explicitly distinguishes it from fidelity at one point.
+Li and coauthors~\cite{explanationgeneralization} provide explanation
+generalization bounds based on mirrored neighborhood fidelity and complexity.
+Our residual identity specializes this concern to the stored bounded-weight
+sum, and the Gaussian theorem gives a risk obstruction for its Euclidean
+nearest-example transfer.
+
+Intrinsic-dimension nearest-neighbor guarantees are established
+theory~\cite{kpotufe}; our coverage upper bound is an application of this
+reasoning. Gaussian nearest-neighbor distance instability, including
+subexponential sample-size regimes, is studied by Giannella~\cite{giannella}.
+Bengio and coauthors~\cite{localcurse} establish broader limitations of local
+kernel methods. Distance instability alone is not a prediction-risk bound
+for the transferred sparse linear rules considered here. A focused literature
+search found no matching statement of our precise Gaussian obstruction, but
+does not establish priority; the full Giannella text was not available during
+that search. The elementary identity and coverage rate are not presented as
+independent novelty claims.
+
+\section{Method: a library of exact minimum-support rules}
+Fix a predictor and a common attribution baseline:
+\[
+ f(x)=\phi_0+\sum_{j=1}^N\phi_j(x).
+\]
+The predictor is held fixed throughout. Given a library $x_1,\ldots,x_n$,
+put $t_i=f(x_i)-\phi_0$. Store
+\[
+ w^{(i)}\in\arg\min_{w\in[0,1]^N}
+ \left\{\|w\|_0:\sum_jw_j\phi_j(x_i)=t_i\right\},\qquad
+ g_i(x)=\phi_0+\sum_jw_j^{(i)}\phi_j(x).
+\]
+Feasibility holds because $w=\mathbf 1$ is available. When $t_i\ne0$, define
+$a_j^{(i)}=\max\{\operatorname{sgn}(t_i)\phi_j(x_i),0\}$.
+The minimum count is the scalar $c^\star$ capacity construction applied to
+$a^{(i)}$ at target $|t_i|$: select the largest same-sign contributions and
+use a fractional last weight. Opposite-sign terms cannot improve cardinality.
+When $t_i=0$, the empty rule is optimal. These row-dependent signed targets
+are distinct from the original fixed-positive-target mean $m_N(y)$.
+
+For Euclidean retrieval let $I(x)\in\arg\min_i\|x-x_i\|_2$, with a fixed
+tie rule, and set $\widehat f(x)=g_{I(x)}(x)$.
+
+\paragraph{Construction and inference.}
+For each row, sort $a_j^{(i)}$ in descending order. Select the smallest prefix
+whose sum reaches $|t_i|$; give all preceding terms weight one and give the
+last term the remaining target divided by its capacity. Store the selected
+indices, weights, and the example used for retrieval. At inference, retrieve
+one library example and evaluate its frozen weights on the query's signed
+contributions. Query contributions can have different signs from those at
+the donor; neither weights nor supports are refitted. The empty rule handles
+$t_i=0$. The sorting rule is optimal because no smaller subset has greater
+same-sign capacity than the corresponding largest prefix.
+
+\paragraph{Similarity and selection.}
+The theoretical results below use Euclidean distance. The benchmark experiment
+also tries Mahalanobis distance using a Ledoit--Wolf covariance estimate fitted
+only on the standardized training inputs. Validation reconstruction error
+selects between these two distances. Neither is claimed to be an optimal
+information-theoretic measure. A post-hoc diagnostic using full query
+attributions is reported separately from the selected prediction procedure.
+
+\paragraph{Cost and information used.}
+After computing training attributions, independent sorting costs
+$O(nN\log N)$. Storing rules requires $O(\sum_i|S_i|)$ indices and weights,
+in addition to the library or a search index. Brute-force Euclidean retrieval
+uses $O(nN)$ work and all $N$ query coordinates. For the linear decomposition
+below, the selected sum can then be evaluated in $O(|S_i|)$ work. TreeSHAP
+contributions can depend on all coordinates and require the full tree model;
+the tree experiment is a fidelity diagnostic and is not a sparse raw-input
+inference algorithm. Local support counts exclude routing and attribution cost.
+
+\section{The exact transfer error}
+
+\begin{proposition}[Omitted-contribution transfer identity]\label{prop:identity}
+Every exactly interpolating stored rule satisfies
+\[
+ \boxed{g_i(x)-f(x)
+ =-\sum_j(1-w_j^{(i)})[\phi_j(x)-\phi_j(x_i)].}
+\]
+If $\phi$ is continuously differentiable along the segment from $x_i$ to $x$,
+and $v_i(z)=D\phi(z)^T(\mathbf1-w^{(i)})$, then
+\[
+ |g_i(x)-f(x)|\le
+ \|x-x_i\|_2\int_0^1\|v_i(x_i+s(x-x_i))\|_2\,ds.
+\]
+\end{proposition}
+\begin{proof}
+Subtract the full attribution sum from the weighted sum. Exactness at $x_i$
+gives $\sum_j(1-w_j^{(i)})\phi_j(x_i)=0$. Subtract this zero to obtain
+the identity. The fundamental theorem of calculus and Cauchy--Schwarz give
+the inequality.
+\end{proof}
+
+\section{A sufficient theorem for low-dimensional neighborhoods}
+For the remaining linear results use the specified coordinate decomposition
+\[
+ f(x)=\phi_0+\beta^T(x-\mu),\qquad
+ \phi_j(x)=\beta_j(x_j-\mu_j).
+\]
+This decomposition agrees with the linear contributions used in the benchmark.
+Under dependent inputs it need not equal conditional-expectation SHAP.
+Write
+\[
+ v_i=(\mathbf1-w^{(i)})\mathbin\odot\beta.
+\]
+The identity becomes $g_i(x)-f(x)=-v_i^T(x-x_i)$, and the bounded weights imply
+$\|v_i\|_2\le\|\beta\|_2$. Minimum cardinality is not needed for this bound.
+
+\begin{proposition}[Exact transfer along a subspace]\label{prop:subspace}
+Suppose inputs lie in $\mu+U\mathcal Z$, where $U$ has full column rank and
+$\mathcal Z\subset\R^d$ has nonempty interior. An interpolating rule is
+exact throughout this support if and only if $U^Tv_i=0$. In particular, on
+a one-dimensional line through $\mu$, any rule interpolating an example
+$x_i\ne\mu$ is exact everywhere on the line.
+\end{proposition}
+\begin{proof}
+The error equals $-v_i^TU(z-z_i)$. It vanishes on a set with nonempty
+interior exactly when its linear coefficient is zero. For a line,
+interpolation gives $v_i^TU z_i=0$ with the scalar $z_i\ne0$, hence
+$U^Tv_i=0$.
+\end{proof}
+
+\begin{theorem}[Low-dimensional support and bounded off-subspace noise]\label{th:upper}
+Let the library and query be independent draws from a distribution with
+\[
+ X=\mu+UZ+\xi,\qquad U^TU=I_d,\qquad U^T\xi=0,
+ \qquad \|\xi\|_2\le\sigma\quad\text{almost surely}.
+\]
+Suppose the support of $Z$ has finite diameter $D>0$, and for a fixed $c>0$
+\[
+ \Pp(\|Z-z\|_2\le r)\ge cr^d
+ \quad\text{for every support point }z\text{ and }0<r\le D.
+\]
+Store any exact bounded-weight linear rules above and retrieve using
+Euclidean distance in all $N$ input coordinates. If $\|v_i\|_2\le B$
+for every possible library rule, then
+\[
+ \boxed{\E[(\widehat f(X)-f(X))^2]
+ \le B^2\left\{\frac{\Gamma(1+2/d)}{(cn)^{2/d}}+4\sigma^2\right\}.}
+\]
+One may always take $B=\|\beta\|_2$. If $\sigma=0$, one may replace $B$
+by a uniform bound $L$ on $\|U^Tv_i\|_2$.
+\end{theorem}
+\begin{proof}
+Let $J$ index the library example nearest in latent $Z$ coordinates, and
+put $R=\min_i\|Z-Z_i\|_2$. Orthogonality and the noise bound give
+\[
+ \|X-X_{I(X)}\|_2^2\le\|X-X_J\|_2^2
+ =R^2+\|\xi-\xi_J\|_2^2\le R^2+4\sigma^2.
+\]
+Proposition~\ref{prop:identity} bounds squared error by
+$B^2\|X-X_{I(X)}\|_2^2$. Conditional on $Z=z$, independence and the
+small-ball assumption imply $\Pp(R>r\mid Z=z)\le e^{-ncr^d}$ for $r\le D$;
+for $r>D$ the probability is zero. Hence
+\[
+ \E R^2=\int_0^D2r\Pp(R>r)\,dr
+ \le\int_0^\infty2r e^{-ncr^d}\,dr
+ =\frac{\Gamma(1+2/d)}{(cn)^{2/d}}.
+\]
+When $\sigma=0$, retrieval is also latent nearest-neighbor retrieval and
+$|v_i^TU(Z-Z_i)|\le L\|Z-Z_i\|_2$.
+\end{proof}
+
+\begin{remark}[What this assumption does and does not say]
+The theorem concerns support geometry and a uniform lower bound on neighborhood
+probability. A covariance effective rank of four does not by itself verify
+a four-dimensional support assumption. A small normal variance does not imply
+the bounded-noise condition without further tail control. The constant $c$
+and the coefficient sensitivity matter as well as the exponent $d$.
+\end{remark}
+
+\section{An obstruction for independent Gaussian inputs}
+In this section $X,X_1,\ldots,X_n$ are independent $N(0,I_N)$ vectors,
+$N\ge2$, $\beta=N^{-1/2}\mathbf1$, and
+\[
+ f(x)=\beta^Tx,\qquad\phi_0=0,\qquad\phi_j(x)=x_j/\sqrt N,
+ \qquad\Var(f(X))=1.
+\]
+Each stored rule is computed from its own example alone, using a fixed
+measurable map, rather than fitting jointly to other library examples.
+Let $a_i=\beta\mathbin\odot w^{(i)}$, $v_i=\beta-a_i$, and
+$K_i=\|a_i\|_0$. Assume exact interpolation $a_i^TX_i=\beta^TX_i$.
+Rules need not be minimum support until Corollary~\ref{cor:minimum}.
+
+\begin{proposition}[Gaussian nearest-neighbor symmetry]\label{prop:symmetry}
+With Euclidean nearest-example retrieval $I=I(X)$, define
+\[
+ R_\perp^2=\|X\|_2^2-\frac{(X^TX_I)^2}{\|X_I\|_2^2}.
+\]
+Then, with expectations over both query and library,
+\[
+ \boxed{\E[(\widehat f(X)-f(X))^2]
+ =\frac1{N-1}\E[\|v_I\|_2^2 R_\perp^2].}
+\]
+\end{proposition}
+\begin{proof}
+Fix an index $i$ and condition on $X_i=z\ne0$. Given a query $x$, the
+probability that all other library points are farther than $z$ is
+\[
+ h_z(x)=\left[1-\Pp\{\|G-x\|_2<\|z-x\|_2\}\right]^{n-1},
+ \qquad G\sim N(0,I_N).
+\]
+The Gaussian query density multiplied by $h_z(x)$ is invariant under
+every orthogonal transformation fixing $z$. Thus, conditional on $X_i=z$
+and $I=i$, the second moment in $z^\perp$ is a scalar multiple of the
+identity on that $(N-1)$-dimensional space. The vector $v_i$ is fixed
+under this conditioning, because the rule uses only $z$, and exact
+interpolation gives $v_i^Tz=0$. Its squared projection therefore has
+conditional expectation $\|v_i\|_2^2/(N-1)$ times the conditional
+expectation of $\|P_{z^\perp}X\|_2^2$. Integrate over $z$ and sum over $i$.
+\end{proof}
+
+For $0<\lambda<1/2$ define
+\[
+ b_{N,n}(\lambda)=\min\left\{1,
+ \frac{\log n-\tfrac12\log(1-2\lambda)}{\lambda N}\right\}.
+\]
+\begin{theorem}[Finite-dimensional lower bound]\label{th:lower}
+For any integer $0\le k<N$, let $p_k=\Pp(K_{I(X)}>k)$. Under the preceding
+Gaussian setup, every exact per-example rule library satisfies
+\[
+ \boxed{\E[(\widehat f(X)-f(X))^2]\ge
+ \frac{N-k}{N-1}
+ \left[1-b_{N,n}(\lambda)-\sqrt{(1+2/N)p_k}\right]_+.}
+\]
+In particular, if $\log n=o(N)$ and $K_{I(X)}/N\to0$ in probability,
+then the limit inferior of the mean squared error is at least one.
+\end{theorem}
+\begin{proof}
+Each omitted coefficient equals $1/\sqrt N$, so
+$\|v_i\|_2^2\ge1-K_i/N$. Let
+$M=\max_i\cos^2(X,X_i)$. The symmetry identity yields
+\begin{align*}
+ \E[(\widehat f-f)^2]
+ &\ge\frac{1-k/N}{N-1}\E[R_\perp^2\mathbf1_{\{K_I\le k\}}]\\
+ &\ge\frac{1-k/N}{N-1}
+ \left\{N(1-\E M)-\sqrt{N(N+2)p_k}\right\}.
+\end{align*}
+Here $R_\perp^2\ge\|X\|_2^2(1-M)$, the Gaussian radius $\|X\|_2$
+is independent of the directions determining $M$, and Cauchy--Schwarz
+uses $\E\|X\|_2^4=N(N+2)$ to bound the excluded event.
+
+For a uniform sphere direction $U$, the even coordinate moments satisfy
+\[
+ \E U_1^{2r}=\frac{1\cdot3\cdots(2r-1)}{N(N+2)\cdots(N+2r-2)}
+ \le\frac{(2r-1)!!}{N^r}.
+\]
+For completeness, the equality follows by writing a standard Gaussian
+as its independent radius times its uniform direction and taking even
+moments. Expanding the exponential and comparing with a squared standard
+Gaussian gives
+$\E e^{\lambda N U_1^2}\le(1-2\lambda)^{-1/2}$.
+Conditional on the query direction, each $\cos(X,X_i)$ has this coordinate
+law. No independence is needed for
+\[
+ \E e^{\lambda N M}
+ \le\sum_i\E e^{\lambda N\cos^2(X,X_i)}
+ \le n(1-2\lambda)^{-1/2}.
+\]
+Jensen's inequality gives $\E M\le b_{N,n}(\lambda)$, proving the bound.
+For the limit take $\lambda=1/4$, giving
+$b_{N,n}(1/4)\le4\log(n\sqrt2)/N\to0$.
+Convergence $K_I/N\to0$ in probability permits a sequence $k_N=o(N)$
+with $p_{k_N}\to0$. Substitute this sequence in the finite bound.
+\end{proof}
+
+\begin{corollary}[Minimum-support transfer fails on a dense independent signal]\label{cor:minimum}
+In the Gaussian setup, suppose $\log n_N=o(N)$ and every stored rule
+is the bounded-weight minimum-support representation of its own logit,
+with a fixed per-row tie rule. Then
+\[
+ \boxed{\liminf_{N\to\infty}\E[(\widehat f(X)-f(X))^2]\ge1
+ =\E[(0-f(X))^2].}
+\]
+Every training rule is nevertheless exact at its own example. This is a
+lower bound on population risk, not a statement that risk converges to one.
+\end{corollary}
+\begin{proof}
+Put $q=\Pp(G\ge1)>0$ for a standard normal $G$. In any library row, counts
+of coordinates at least $1$ and at most $-1$ each have a binomial $(N,q)$
+law. Chernoff's inequality bounds the probability either count is below
+$qN/2$ by $2e^{-c_0N}$ for a fixed $c_0>0$. A union bound across the
+subexponential library makes this failure probability vanish.
+
+Also $f(X_i)\sim N(0,1)$, so for any fixed $\epsilon>0$,
+\[
+ \Pp\left(\max_i|f(X_i)|>\epsilon\sqrt N\right)
+ \le2n_Ne^{-\epsilon^2N/2}\longrightarrow0.
+\]
+Consequently $T_N=\max_i|f(X_i)|/\sqrt N\to0$ in probability.
+On the good count event, whenever
+$\lceil NT_N\rceil\le qN/2$, enough same-sign contributions are at least
+$1/\sqrt N$ to reach every row's target with at most
+$\lceil NT_N\rceil$ terms. A fractional last weight makes equality exact.
+Thus $\max_i K_i/N\to0$ in probability, and in particular $K_I/N\to0$.
+Apply Theorem~\ref{th:lower}.
+\end{proof}
+
+\section{Classification and the scope of the benchmark explanation}
+\begin{proposition}[Preserving class sign requires less than exact logit fidelity]
+Let $R=\E[(\widehat f-f)^2]$. For every $t>0$,
+\[
+ \Pp(\mathbf1_{\{\widehat f\ge0\}}\ne\mathbf1_{\{f\ge0\}})
+ \le\Pp(|f|\le t)+R/t^2.
+\]
+For binary logistic loss $\ell(y,z)=\log(1+e^z)-yz$, $y\in\{0,1\}$,
+when the expected losses are finite,
+\[
+ |\E\ell(Y,\widehat f)-\E\ell(Y,f)|\le\sqrt R.
+\]
+\end{proposition}
+\begin{proof}
+A sign disagreement with $|f|>t$ requires $|\widehat f-f|>t$;
+apply Markov's inequality. The derivative of logistic loss in its logit
+argument is in $[-1,1]$, giving the second claim by Cauchy--Schwarz.
+\end{proof}
+
+The breast-cancer diagnostics show concentrated covariance and stable supports;
+they motivate the upper theorem but do not verify its small-ball or bounded-noise
+conditions. Digits retains high classification accuracy despite greater logit
+error, consistent with the distinction in the last proposition. The independent
+benchmark motivates the Gaussian obstruction, but its finite-dimensional
+reference is trained on the same library and has unequal fitted coefficients.
+The obstruction instead assumes a fixed equal-coefficient predictor and an
+independent library, so it is a population mechanism rather than a numerical
+certificate for the original fitted models. A rule fitted jointly across
+examples, a learned task-dependent router, or a larger-support rule can escape
+the lower theorem's assumptions. Conditional SHAP terms for trees can depend
+on all input coordinates, and their evaluation cost is outside these risk bounds.
+
+\section{Benchmark experiments}\label{sec:benchmarks}
+\subsection{Data, reference fits, and selection protocol}
+Following the companion study~\cite{supportstudy}, we use breast cancer
+(569 examples, 30 features), digits with label at least
+five (1,797 examples, 61 nonconstant pixel features), and an independent
+Gaussian dataset (3,000 examples, 60 features). The latter draws
+$X\sim N(0,I_{60})$ and a binary label with probability
+$\operatorname{sigmoid}(0.35\sum_jX_j)$, using data seed one. It is a finite
+classification benchmark, distinct from the known-predictor population control
+in Section~\ref{sec:population}.
+
+For each dataset, widths are $8$, $\lfloor P/2\rfloor$, and $P$. Three
+stratified 60/20/20 training/validation/test splits use seeds 17, 43, and 89.
+Feature draws and training-only standardization match the original benchmark.
+Each configuration fits logistic regression ($C=1$), fixed-budget XGBoost
+(150 trees), or scaled-budget XGBoost ($\max(150,25N)$ trees), giving 81
+reference fits. Trees use depth three, learning rate 0.1, and subsampling 0.8.
+Linear contributions are $\beta_j(x_j-\bar x_j)$; tree contributions use
+XGBoost's built-in TreeSHAP. The common baseline and attribution additivity
+are checked before constructing any rules.
+
+Each reference's training split is the rule library. All targets are full
+signed logit residuals, and all library rows are feasible. For each of the two
+retrieval distances, we evaluate transferred-rule validation logit error and
+select the smaller value. Test data never selects a distance or a rule pool.
+The reference was fitted on these same library rows, so this experiment is
+not an independent-library verification of the Gaussian theorem.
+
+\subsection{Controls and measurements}
+Reconstruction error is test mean squared logit error divided by reference
+logit variance on that test split. We also report classification accuracy
+and label log loss. Neither the representation objective nor distance
+selection minimizes label loss. Controls are:
+\begin{itemize}
+\item copying the retrieved training logit, with its distance selected separately
+on validation error;
+\item transferring a uniformly random donor rule or copying its logit, using
+one reproducible draw per query;
+\item a shared feature subset ranked by mean absolute training attribution,
+at budget $\lceil\text{mean training support}\rceil$, reconstructed by OLS
+for logistic references and ridge for trees;
+\item the training-mean logit, the full reference, and an exact query-specific
+minimum-support oracle.
+\end{itemize}
+The shared linear control has a training-derived fixed budget, whereas the
+transferred support varies across queries; their mean budgets need not be
+identical. It does not reproduce the earlier paper's full search over
+reconstruction families. The query oracle computes the query's full reference
+output and explanation and is a diagnostic, not a deployable predictor.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{papers/local_support_transfer/assets/benchmark_table.tex}
+\caption{Full-width test results averaged over the three splits. $\bar k$ is
+mean transferred support. Transfer, Copy, and Shared are logit NMSE; Acc. and
+Ref. are transferred-rule and reference label accuracy in percent. Copy and
+transfer select their retrieval distances separately on validation. Shared is
+the specified OLS/ridge control, not an optimum over all shared subsets.}
+\label{tab:benchmark}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{benchmark_comparison.pdf}
+\caption{Full-width reconstruction error for the selected transfer procedure
+and two controls. Whiskers span the minimum and maximum across the three
+overlapping splits; they are descriptive ranges, not confidence intervals.
+Dataset panels have different vertical scales. Tree transfer uses full query
+TreeSHAP, and the shared tree control is ridge on raw retained inputs.}
+\label{fig:benchmark}
+\end{figure}
+
+\subsection{Results}
+Table~\ref{tab:benchmark} and Figure~\ref{fig:benchmark} show the full-width
+comparison. Breast-cancer transfer uses 8.85--10.02 of 30 features on average
+and has NMSE 0.039--0.051 across reference types. Digits uses 2.93--7.69 of
+61 features with NMSE 0.069--0.192. Independent features use 3.44--5.95 of
+60 coordinates with NMSE 0.826--0.850. These ranges span model-type means;
+they are not uncertainty intervals. Transfer improves reconstruction over
+nearest-logit copying in all nine full-width dataset/model means.
+
+Improvement is not uniform across other comparisons. The shared linear
+breast-cancer logistic control achieves NMSE 0.012, versus 0.039 for transfer.
+On the independent scaled-tree reference, the shared control and transfer
+have NMSE 0.846 and 0.850. Tree comparisons involve different function classes
+and different information costs. The mean over all 81 configurations is
+0.271 for transfer, 0.520 for neighbor copying, and 0.477 for the shared
+linear control. These pooled values summarize heterogeneous configurations
+and are not estimates of a common population effect.
+
+Digits illustrates the distinction between logits and class decisions:
+transfer accuracy is 93.4\% for logistic and 97.9--98.1\% for trees, exceeding
+the corresponding reference accuracies of 90.3\% and 96.6--96.7\% in these
+split averages. Nearest-logit copying attains 94.4\% and 98.5\%, so transfer
+does not dominate this baseline for label accuracy. Signed representation
+exactness at the training rows is by construction and is not generalization
+evidence. Euclidean distance wins validation selection in 73 of 81 cases.
+
+\section{Diagnostics of the benchmark contrast}\label{sec:diagnostics}
+We refit the 27 full-width references and reproduce their stored weights and
+predictions. Diagnostics measure standardized covariance effective rank
+$\operatorname{tr}(C)^2/\operatorname{tr}(C^2)$, donor/query support Jaccard
+overlap, and attribution coherence $|\sum_j\phi_j|/\sum_j|\phi_j|$.
+The query's own support is computed only for this analysis. We evaluate every
+training rule on every test query to average donor losses exactly, and also
+average donors whose support count is within one of the retrieved donor's
+count. This replaces the original single-draw random control with an
+all-donor explanatory comparison. A further diagnostic retrieves in full
+signed-attribution space; it uses query explanations and is not selected on
+the test set as a replacement algorithm.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{papers/local_support_transfer/assets/diagnostic_table.tex}
+\caption{Logistic-reference diagnostic means over the three full-width splits.
+Jaccard compares the donor support with the query's exact minimum support.
+The final three columns are NMSE for selected nearest-example transfer,
+support-matched donor averaging of losses, and post-hoc attribution-space
+retrieval. All-donor losses average individual prediction losses, not the loss
+of an ensemble-averaged prediction.}
+\label{tab:diagnostic}
+\end{table}
+
+Covariance effective ranks are 3.87 of 30, 19.84 of 61, and 58.03 of 60
+for breast cancer, digits, and independent inputs. Squared donor distances
+relative to the mean squared distance to a uniformly random training example
+are 0.133, 0.175, and 0.542. Logistic support overlap falls from 0.594 to
+0.483 to 0.069 (Table~\ref{tab:diagnostic}). Corresponding attribution
+coherences are 0.589, 0.191, and 0.133: the independent sum exhibits much more
+cancellation relative to its total attribution magnitude.
+
+For logistic references, even the closest quarter of queries by relative
+neighbor distance has NMSE 0.014, 0.093, and 0.762 respectively. The farthest
+quarter has NMSE 0.081, 0.338, and 1.004. Attribution-space routing reduces
+independent logistic error only from 0.845 to 0.827; independent tree errors
+fall from about 0.83--0.85 to 0.59--0.65. Routing therefore contributes to the
+failure but the tested alternative does not remove it.
+
+The omitted-drift identity holds pointwise in every refit. For linear rules
+we can also compute a fixed-rule variance fraction using the training
+covariance. Averaged across library rules, the omitted fraction is 0.276,
+0.785, and 0.937. Replacing covariance by its diagonal, preserving marginal
+variances, gives 0.451, 0.802, and 0.937. This is a sensitivity calculation,
+not a refitted intervention on a new dataset. The patterns support a role
+for concentrated correlated variation and stable local rules on breast
+cancer, while independent rows leave many varying contributions unrepresented.
+Support fractions also differ substantially across datasets, so these
+diagnostics do not isolate one causal effect or certify the theorem's
+geometric assumptions. They are exploratory analyses of the existing test sets.
+
+\section{Population controls matching the theoretical setup}\label{sec:population}
+We run eight independent replicates with 1,024 query examples per setting,
+using master seed 20261211. The Gaussian control fixes
+$f(x)=N^{-1/2}\sum_jx_j$ before drawing independent library and query data.
+Widths are $32,64,128,256,512$ and library sizes are 256 and 1,024. Every
+rule uses only its own row, exactly as required by the obstruction.
+No labels or retrieval metrics are fitted.
+
+For low-dimensional controls, $N=30$ and $d\in\{1,2,4\}$. Draw an
+orthonormal $U\in\R^{30\times d}$ and a unit vector $v\perp\operatorname{range}(U)$,
+then fix $\beta=\sqrt3\,Ue_1+3v$. Library and query inputs are $X=UZ$ with
+$Z$ uniform on $[-1,1]^d$. Thus $f(X)=\beta^TX=\sqrt3 Z_1$ has population
+variance one. The normal coefficient component introduces mixed-sign
+coordinate contributions without changing $f$ on the support. Library sizes
+are $16,32,64,128,256,512$, using nested prefixes within each replicate.
+The latent small-ball assumption holds with $c=(4\sqrt d)^{-d}$ for
+$r\le2\sqrt d$: a corner-directed cube of side
+$\min(r/\sqrt d,1)$ fits within the ball and the latent cube, giving at
+least the required mass. There is no normal noise in this control.
+
+\begin{table}[t]
+\centering\small
+\input{papers/local_support_transfer/assets/population_table.tex}
+\caption{Known-predictor Gaussian controls. MSE is divided by the known
+population variance one. Means and ranges use eight independent replicates;
+finite query samples make the empirical zero-predictor error fluctuate around
+one. These finite-dimensional observations illustrate, rather than prove,
+the asymptotic result.}
+\label{tab:population}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{population_controls.pdf}
+\caption{Population controls. Gaussian reconstruction error increases toward
+the constant-predictor level while the retained fraction decreases. On exact
+subspaces, reconstruction improves with library size. Lines are replicate
+means; shading spans the observed replicate range and is not a confidence
+interval. The low-dimensional plot shows $d=2,4$; line-supported ($d=1$)
+reconstruction is exact to numerical precision.}
+\label{fig:population}
+\end{figure}
+
+The Gaussian results are in Table~\ref{tab:population} and
+Figure~\ref{fig:population}. At $n=1{,}024$, mean MSE increases from 0.683
+at $N=32$ to 0.975 at $N=512$, while mean support rises from 3.02 to 7.91
+and its fraction falls from 9.45\% to 1.55\%. Increasing the library from
+256 to 1,024 helps at $N=32$ but gives little consistent improvement at the
+largest widths. The theorem is a limit-inferior lower bound; the finite
+simulation does not establish monotone convergence or equality in the limit.
+
+On the two-dimensional support, mean MSE falls from 0.0634 at $n=16$ to
+0.00135 at $n=512$; for $d=4$, it falls from 0.267 to 0.0330. Mean support
+at $n=512$ is 6.02 and 3.32 respectively. The larger $d=4$ error despite
+its smaller minimum support is consistent with neighborhood coverage mattering
+in addition to cardinality. The $d=1$ rule transfers exactly to numerical
+precision in every setting, as Proposition~\ref{prop:subspace} predicts.
+The general coverage upper bounds are conservative and these controls do
+not establish their sharpness. All 224 cases pass pointwise interpolation,
+minimum-support, omitted-drift, and sensitivity checks.
+
+\section{Discussion and reproducibility}
+The methodology trades a shared feature set for a query-dependent library
+selection. Its population error is controlled by the variation left out of
+the chosen rule. Minimum support is therefore a useful representation
+objective but not a neighborhood-validity certificate. A next method could
+select the smallest rule accurate over a neighborhood and validate a transfer
+radius; that method is not implemented or claimed here.
+
+The experiments use only two simple input-space distances, three datasets,
+and overlapping benchmark splits. They do not establish robustness to
+distribution shift, an optimal metric, or a training-label-loss optimum.
+Tree transfer needs full query explanations and cannot be compared with
+sparse raw-input inference solely by its final support size. The mathematical
+Gaussian result requires independent Gaussian inputs, a fixed dense predictor,
+separate per-row construction, and Euclidean routing. It does not rule out
+jointly trained rules, task-dependent retrieval, or a globally fitted predictor.
+
+All experiment code and data are under
+\path{experiments/support_width/local_global/}. Run
+\path{local_transfer.py} for the 81 benchmark cases,
+\path{local_transfer_diagnostics.py} for the 27 full-width diagnostics,
+\path{local_transfer_population.py} for the 224 population cases, and
+\path{make_transfer_paper_assets.py} to rebuild the tables and figures from
+saved CSV files. Outputs are \path{transfer_results/},
+\path{transfer_diagnostics/}, and \path{transfer_population_rules/}.
+The first experiment records its protocol and package versions and retains
+split indices, rules, donors, and predictions. Population cases record their
+seed construction and parameters. The main benchmark checks additionally
+verify disjoint splits, training-only donors, saved-prediction score agreement,
+validation-only distance selection, and agreement with the earlier reference
+fits. The paper's tables and plots are generated directly from these outputs.
+
+\begin{thebibliography}{9}
+\bibitem{supportstudy}
+J. R. Landers. \emph{Local Attribution Support and Global Predictor Width}.
+Companion working paper and benchmark implementation.
+\href{../from_local_support_to_feature_count/from_local_support_to_feature_count.pdf}{Repository manuscript}.
+\bibitem{explainreduce}
+L. Sepp\"al\"ainen, M. Guo, and K. Puolam\"aki.
+\emph{ExplainReduce: generating global explanations from many local explanations}.
+\href{https://arxiv.org/html/2502.10311v2}{arXiv:2502.10311v2}, 2026.
+\bibitem{aggregation}
+Q. Li, R. Cummings, and Y. Mintz.
+\emph{Optimal Local Explainer Aggregation for Interpretable Prediction}.
+AAAI, 2022. \href{https://arxiv.org/abs/2003.09466}{arXiv:2003.09466}.
+\bibitem{localizedlasso}
+M. Yamada, K. Takeuchi, T. Iwata, J. Shawe-Taylor, and S. Kaski.
+\emph{Localized Lasso for High-Dimensional Regression}.
+\href{https://arxiv.org/abs/1603.06743}{arXiv:1603.06743}, 2016.
+\bibitem{expo}
+G. Plumb, M. Al-Shedivat, \'A. A. Cabrera, A. Perer, E. Xing, and A. Talwalkar.
+\emph{Regularizing Black-box Models for Improved Interpretability}.
+\href{https://proceedings.neurips.cc/paper_files/paper/2020/file/770f8e448d07586afbf77bb59f698587-Paper.pdf}{NeurIPS}, 2020.
+\bibitem{explanationgeneralization}
+J. Li, V. Nagarajan, G. Plumb, and A. Talwalkar.
+\emph{A Learning Theoretic Perspective on Local Explainability}.
+ICLR, 2021. \href{https://arxiv.org/abs/2011.01205}{arXiv:2011.01205}.
+\bibitem{kpotufe}
+S. Kpotufe. \emph{k-NN Regression Adapts to Local Intrinsic Dimension}.
+\href{https://proceedings.neurips.cc/paper_files/paper/2011/file/05f971b5ec196b8c65b75d2ef8267331-Paper.pdf}{NeurIPS}, 2011.
+\bibitem{giannella}
+C. R. Giannella. \emph{Instability results for Euclidean distance, nearest
+neighbor search on high dimensional Gaussian data}.
+Information Processing Letters 169, 106115, 2021.
+\href{https://doi.org/10.1016/j.ipl.2021.106115}{doi:10.1016/j.ipl.2021.106115}.
+\bibitem{localcurse}
+Y. Bengio, O. Delalleau, and N. Le Roux.
+\emph{The Curse of Dimensionality for Local Kernel Machines}.
+\href{https://sites.stat.washington.edu/courses/stat527/s14/readings/Bengio_etal.pdf}{Technical Report 1258}, 2005.
+\end{thebibliography}
+\end{document}

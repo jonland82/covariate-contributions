@@ -1,0 +1,10 @@
+{
+  "cases": 224,
+  "checks": [
+    "exact library interpolation",
+    "minimum-support capacity witnesses",
+    "pointwise omitted-drift identity",
+    "pointwise sensitivity bound",
+    "exact-line transfer"
+  ]
+}

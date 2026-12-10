@@ -20,6 +20,7 @@ PAPERS = (
     "support_width_note",
     "local_global_support_gap",
     "from_local_support_to_feature_count",
+    "local_support_transfer",
 )
 
 

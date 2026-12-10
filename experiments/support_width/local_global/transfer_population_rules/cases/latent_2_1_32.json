@@ -1,0 +1,15 @@
+{
+  "family": "latent",
+  "replicate": 2,
+  "N": 30,
+  "d": 1,
+  "n": 32,
+  "mse": 4.564980369279663e-32,
+  "zero_predictor_mse": 1.01943068488896,
+  "prediction_second_moment": 1.0194306848889598,
+  "mean_query_support": 9.0,
+  "max_library_support": 9,
+  "support_fraction": 0.3,
+  "symmetry_rhs": 6.3485903808970135e-18,
+  "risk_upper_bound": 0.3749999999999999
+}

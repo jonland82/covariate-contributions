@@ -1,0 +1,14 @@
+{
+  "family": "gaussian",
+  "replicate": 1,
+  "N": 64,
+  "d": 64,
+  "n": 256,
+  "mse": 0.8644521960233622,
+  "zero_predictor_mse": 1.0029179115489377,
+  "prediction_second_moment": 0.13220609380753337,
+  "mean_query_support": 3.6328125,
+  "max_library_support": 16,
+  "support_fraction": 0.0567626953125,
+  "symmetry_rhs": 0.8704693427658126
+}

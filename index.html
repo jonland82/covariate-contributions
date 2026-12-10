@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ee">
-  <meta name="description" content="Research by J. R. Landers on minimum support, local explanations, and global feature selection. Eight papers and notes with one-page summaries, theory, and reproducible experiments.">
+  <meta name="description" content="Research by J. R. Landers on minimum support, sparse-rule transfer, and global feature selection. Nine ranked papers and notes with one-page summaries, theory, and reproducible experiments.">
   <title>Covariate Contributions &mdash; Research by J. R. Landers</title>
   <script>
     window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]},
@@ -121,8 +121,8 @@
     .experiment .finding { border-left:0; border-top:1px solid var(--rule); padding:15px 0; }
     .experiment .finding:first-child { border-top:0; }
     @media(min-width:651px) {
-      .paper:last-child { grid-column:1 / -1; border-right:0; padding-right:0; padding-top:18px; border-top:1px solid var(--rule); }
-      .paper:last-child p { max-width:650px; }
+      .paper:last-child:nth-child(odd) { grid-column:1 / -1; border-right:0; padding-right:0; padding-top:18px; border-top:1px solid var(--rule); }
+      .paper:last-child:nth-child(odd) p { max-width:650px; }
     }
     @media(max-width:850px) {
       .lead { grid-template-columns:1fr 1fr; gap:24px; }
@@ -150,31 +150,42 @@
   <header>
     <div class="topline"><span class="eyebrow">Minimum support &amp; feature selection</span><a class="repo-link" href="https://github.com/jonland82/covariate-contributions">GitHub repository</a></div>
     <div class="masthead"><p class="masthead-title">Covariate Contributions</p><p>A study in how much can be preserved with less.</p></div>
-    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 9, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
+    <div class="edition"><span class="meta">J. R. Landers &nbsp; / &nbsp; December 10, 2026</span><nav aria-label="Main navigation"><a href="#papers">Papers</a><a href="#analysis">Analysis</a><a href="#data">Data</a></nav></div>
   </header>
   <main id="main">
     <section id="papers" class="lead" aria-labelledby="lead-title">
       <div class="lead-copy">
-        <span class="eyebrow">Local explanations and global prediction</span>
-        <h1 id="lead-title"><a href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Local Attribution Support and Global Predictor Width</a></h1>
-        <p class="dek">When can a small local explanation identify a shared set of predictive features?</p>
-        <p class="explanation">Positive explanations alone leave global width undetermined. Under independent additive contributions with a common standardized shape, selection frequencies give the optimal global feature ranking.</p>
+        <span class="eyebrow">Rank 1 &nbsp; / &nbsp; Sparse-rule transfer &nbsp; / &nbsp; 10 pages</span>
+        <h1 id="lead-title"><a href="papers/local_support_transfer/local_support_transfer.pdf">Nearest-Example Transfer of Minimum-Support Attribution Rules</a></h1>
+        <p class="dek">When does an exact sparse representation remain accurate on a new example?</p>
+        <p class="explanation">For a fixed dense signal on independent Gaussian inputs, Euclidean nearest-example transfer of independently built minimum-support rules cannot asymptotically beat a constant when library size is subexponential. The draft combines transfer guarantees, 81 fitted benchmark configurations, and 224 population controls.</p>
         <div class="paper-actions">
-          <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Full paper &middot; PDF</a>
-          <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count_one_page.pdf">One-page summary</a>
+          <a class="paper-link" href="papers/local_support_transfer/local_support_transfer.pdf">Full paper &middot; PDF</a>
+          <a class="paper-link" href="papers/local_support_transfer/local_support_transfer_one_page.pdf">One-page summary</a>
         </div>
-        <a class="source-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.tex">LaTeX source</a>
+        <div class="paper-extras"><a class="source-link" href="papers/local_support_transfer/local_support_transfer.tex">LaTeX source</a><a class="source-link" href="papers/local_support_transfer/README.txt">Reproduce the paper</a><a class="source-link" href="experiments/support_width/local_global/transfer_results/full_width_summary.csv" download>Benchmark results &middot; CSV</a></div>
+        <p class="small-note">Highest research potential in the editorial ranking; novelty remains provisional. Tree evaluation uses full query SHAP, and retrieval uses all features.</p>
       </div>
       <figure class="lead-figure">
-        <img class="feature-plot" src="experiments/support_width/local_global/manuscript_figures/heldout_feature_counts.png" width="1587" height="700" alt="Local and shared feature counts for breast-cancer, digits, and independent Gaussian logistic models. Small local supports accompany different shared reconstruction widths.">
-        <figcaption>Held-out logistic models at local target \(y=2\) and 5% allowed reconstruction error. Local support averages over feasible test rows. Bars show the range of validation-selected widths across three splits; the gold marker gives the exact Gaussian population optimum.</figcaption>
+        <a href="papers/local_support_transfer/assets/population_controls.png"><img class="feature-plot" src="papers/local_support_transfer/assets/population_controls.png" width="1786" height="538" alt="Population controls: Gaussian reconstruction error approaches the constant-predictor level as dimension grows while retained feature fraction shrinks. On two- and four-dimensional subspaces, error decreases as the rule library grows."></a>
+        <figcaption>Known-predictor controls with independent rule libraries. Gaussian transfer loses accuracy as dimension grows; low-dimensional supports permit improving transfer. Shading spans eight replicate results, not confidence intervals. Select the figure to enlarge it.</figcaption>
       </figure>
     </section>
     <section id="more-papers" aria-labelledby="papers-title">
-      <div class="section-header"><h2 id="papers-title" class="section-label">Further papers</h2><p>Theory, experiments, and derivations.</p></div>
+      <div class="section-header"><h2 id="papers-title" class="section-label">Further papers, ranked</h2><p>Conceptual interest and independent contribution. <a href="papers/README.md">Detailed assessments</a>.</p></div>
       <div class="papers">
         <article class="paper">
-          <span class="meta">Boolean feature pruning &nbsp; / &nbsp; 3 pages</span>
+          <span class="meta">Rank 2 &nbsp; / &nbsp; Local-to-global theory &nbsp; / &nbsp; 10 pages</span>
+          <h3><a href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Local Attribution Support and Global Predictor Width</a></h3>
+          <p>The most mature paper: an impossibility construction, optimal feature ranking under independent common-shape contributions, robustness bounds, and finite-sample recovery and stopping guarantees.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/from_local_support_to_feature_count/from_local_support_to_feature_count.tex">LaTeX source</a><a class="source-link" href="experiments/support_width/local_global/manuscript_figures/heldout_feature_counts.png">Held-out comparison</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Rank 3 &nbsp; / &nbsp; Boolean feature pruning &nbsp; / &nbsp; 3 pages</span>
           <h3><a href="papers/feature_pruning_bridge/feature_pruning_bridge.pdf">Scalar Capacity and Feature Pruning</a></h3>
           <p>For degree-\(d\) Boolean functions under uniform independent inputs, retaining the most influential features gives a factor-\(d\) guarantee for optimal squared reconstruction error.</p>
           <div class="math">\(\delta(J_{\rm top})\le d\,\min_{|J|=k}\delta(J)\)</div>
@@ -185,7 +196,7 @@
           <div class="paper-extras"><a class="source-link" href="papers/feature_pruning_bridge/feature_pruning_bridge.tex">LaTeX source</a></div>
         </article>
         <article class="paper">
-          <span class="meta">Growing width &nbsp; / &nbsp; 4 pages</span>
+          <span class="meta">Rank 4 &nbsp; / &nbsp; Growing width &nbsp; / &nbsp; 4 pages</span>
           <h3><a href="papers/support_width_note/support_width_note.pdf">Minimum Support Under Growing Width</a></h3>
           <p>Feasibility selection and order statistics explain the rise and fall in minimum support. SHAP experiments examine how attribution scale changes with model width.</p>
           <div class="math">\(m_N=\mathbb{E}[c^\star\mid F_N]\)</div>
@@ -196,7 +207,7 @@
           <div class="paper-extras"><a class="source-link" href="papers/support_width_note/support_width_note.tex">LaTeX source</a> <a class="source-link" href="experiments/support_width/shap_width/results/data/shape_table_y2.csv" download>Width diagnostic &middot; CSV</a></div>
         </article>
         <article class="paper">
-          <span class="meta">Exact derivation &nbsp; / &nbsp; 2 pages</span>
+          <span class="meta">Rank 5 &nbsp; / &nbsp; Exact derivation &nbsp; / &nbsp; 2 pages</span>
           <h3><a href="papers/conditional_mean_support_note/conditional_mean_support_note.pdf">Exact Mean Minimum Support Among Feasible Lists</a></h3>
           <p>Nested capacity-failure probabilities give the conditional support distribution and mean, with an exact finite-sum formula for uniform candidates.</p>
           <div class="paper-actions">
@@ -206,27 +217,7 @@
           <div class="paper-extras"><a class="source-link" href="papers/conditional_mean_support_note/conditional_mean_support_note.tex">LaTeX source</a></div>
         </article>
         <article class="paper">
-          <span class="meta">Capacity theory &nbsp; / &nbsp; 3 pages</span>
-          <h3><a href="papers/exact_sparsification/exact_sparsification.pdf">Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums</a></h3>
-          <p>A selected set reproduces a target exactly when its total capacity reaches it. The paper gives a sharp lower bound and an optimal finite-pool selection rule.</p>
-          <div class="paper-actions">
-            <a class="paper-link" href="papers/exact_sparsification/exact_sparsification.pdf">Full paper &middot; PDF</a>
-            <a class="paper-link" href="papers/exact_sparsification/exact_sparsification_one_page.pdf">One-page summary</a>
-          </div>
-          <div class="paper-extras"><a class="source-link" href="papers/exact_sparsification/exact_sparsification.tex">LaTeX source</a></div>
-        </article>
-        <article class="paper">
-          <span class="meta">Random candidates &nbsp; / &nbsp; 3 pages</span>
-          <h3><a href="papers/random_subset_support_note/random_subset_support_note.pdf">Minimum Support for Independent Random Candidates</a></h3>
-          <p>Across 50,000 independent uniform lists, feasibility rises while conditional mean support first rises and then approaches its lower bound.</p>
-          <div class="paper-actions">
-            <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note.pdf">Full paper &middot; PDF</a>
-            <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note_one_page.pdf">One-page summary</a>
-          </div>
-          <div class="paper-extras"><a class="source-link" href="papers/random_subset_support_note/random_subset_support_note.tex">LaTeX source</a> <a class="source-link" href="explorers/support-landscape.html">Explore in 3D</a></div>
-        </article>
-        <article class="paper">
-          <span class="meta">Working derivation &nbsp; / &nbsp; 5 pages</span>
+          <span class="meta">Rank 6 &nbsp; / &nbsp; Working derivation &nbsp; / &nbsp; 5 pages</span>
           <h3><a href="papers/local_global_support_gap/local_global_support_gap.pdf">Why Local Minimum Support Can Be Much Smaller than Global Predictor Width</a></h3>
           <p>At constant output variance, local support can grow as the square root of width while global feature count grows linearly. Participation frequencies also give shared local-coverage bounds.</p>
           <div class="paper-actions">
@@ -236,7 +227,27 @@
           <div class="paper-extras"><a class="source-link" href="papers/local_global_support_gap/local_global_support_gap.tex">LaTeX source</a></div>
         </article>
         <article class="paper">
-          <span class="meta">Companion &nbsp; / &nbsp; 3 pages</span>
+          <span class="meta">Rank 7 &nbsp; / &nbsp; Capacity theory &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/exact_sparsification/exact_sparsification.pdf">Exact Sparse Reproduction of Bounded Nonnegative Weighted Sums</a></h3>
+          <p>A selected set reproduces a target exactly when its total capacity reaches it. The paper gives a sharp lower bound and an optimal finite-pool selection rule.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/exact_sparsification/exact_sparsification.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/exact_sparsification/exact_sparsification_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/exact_sparsification/exact_sparsification.tex">LaTeX source</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Rank 8 &nbsp; / &nbsp; Random candidates &nbsp; / &nbsp; 3 pages</span>
+          <h3><a href="papers/random_subset_support_note/random_subset_support_note.pdf">Minimum Support for Independent Random Candidates</a></h3>
+          <p>Across 50,000 independent uniform lists, feasibility rises while conditional mean support first rises and then approaches its lower bound.</p>
+          <div class="paper-actions">
+            <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note.pdf">Full paper &middot; PDF</a>
+            <a class="paper-link" href="papers/random_subset_support_note/random_subset_support_note_one_page.pdf">One-page summary</a>
+          </div>
+          <div class="paper-extras"><a class="source-link" href="papers/random_subset_support_note/random_subset_support_note.tex">LaTeX source</a> <a class="source-link" href="explorers/support-landscape.html">Explore in 3D</a></div>
+        </article>
+        <article class="paper">
+          <span class="meta">Rank 9 &nbsp; / &nbsp; Companion &nbsp; / &nbsp; 3 pages</span>
           <h3><a href="papers/c_star_companion_note/c_star_companion_note.pdf">Understanding and Computing the Minimum Support \(c^\star\)</a></h3>
           <p>A step-by-step derivation, an optimal sorting algorithm, and a worked example show how to find the smallest support and choose its weights.</p>
           <div class="paper-actions">
