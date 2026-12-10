@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Exact Mean Minimum Support Among Feasible Lists\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+Can we compute the average minimum support among feasible uniform lists exactly?
+
+\block{Contributions}
+The note derives the full conditional support distribution and its mean from nested capacity-failure events. An explicit finite sum for uniform order statistics makes these population quantities computable without Monte Carlo simulation.
+
+\block{Main equations}
+Let $X_i$ be independent Uniform$[0,B]$ values, with $B>0$ and $0<y<NB$. Write $F_N=\{\sum_iX_i\ge y\}$ and let $c^\star$ count the fewest terms reaching $y$. Normalize $U_i=X_i/B$, $\theta=y/B$. If $A_r$ sums the $r$ largest $U_i$, define
+\[
+ H_{N,r}=\Pp(A_r<\theta),\qquad q_N=1-H_{N,N},\qquad
+ r_0=\lfloor\theta\rfloor+1.
+\]
+The count $r_0$ is the smallest support with positive probability. Then
+\[
+ \Pp(c^\star=c\mid F_N)=\frac{H_{N,c-1}-H_{N,c}}{q_N},
+ \qquad
+ \boxed{m_N=r_0+
+ \frac{\sum_{r=r_0}^{N-1}(H_{N,r}-H_{N,N})}{1-H_{N,N}}.}
+\]
+For $\theta<r\le N$, the explicit order-statistic formula is
+\[
+ H_{N,r}=\frac1{(r-1)!}
+ \sum_{k=0}^{\lfloor\theta\rfloor}(-1)^k\binom{r-1}{k}
+ \frac{(\theta-k)^N}{(r-k)^{N-r+1}}.
+\]
+For $r\le\theta$, $H_{N,r}=1$.
+
+\block{Argument}
+First, sort the candidates so that support is the first threshold crossing. Next, subtract nested failure probabilities to obtain the probability of each count. Summing count times probability telescopes into the displayed mean. Finally, insert the uniform order-statistic formula.
+
+\block{Takeaways}
+The mean starts at $r_0$ and adds each conditional probability of needing another term. Subtracting $H_{N,N}$ removes infeasible lists before normalizing by $q_N$. This distinction matters most when few lists can reach the target.
+
+For integer $\theta$, exactly $\theta$ terms would require every selected uniform value to equal one, an event of probability zero. Thus the almost-sure floor is $\theta+1$. When $y/B=2.4$, the floor is three, and $m_N=3+\sum_{r=3}^{N-1}\Pp(c^\star>r\mid F_N)$.
+\vfill{\footnotesize\color{navy}\href{conditional_mean_support_note.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

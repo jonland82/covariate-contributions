@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Exact Sparse Reproduction of\\Bounded Nonnegative Weighted Sums\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+How few original values can reproduce a fixed scalar output exactly when their weights may be reassigned within $[0,1]$?
+
+\block{Contributions}
+For arbitrary bounded nonnegative values, the paper gives a necessary and sufficient capacity condition, a sharp lower bound on support, and an optimal algorithm for a finite pool. It also identifies when infinitely many available values still require infinitely many selected terms.
+
+\block{Main equations}
+Let $0\le x_i\le B$, let $y\ge0$ be the original finite output, and let $S$ be a finite selected set. Then
+\[
+ \exists\,v_i\in[0,1]\text{ with }\sum_{i\in S}v_ix_i=y
+ \quad\Longleftrightarrow\quad \sum_{i\in S}x_i\ge y.
+\]
+For a feasible pool of $N$ values, write $x_{(1)}\ge\cdots\ge x_{(N)}$ and $A_c=\sum_{j=1}^c x_{(j)}$, with $A_0=0$. The optimal count is
+\[
+ \boxed{c^\star=\min\{c:A_c\ge y\}\ge\lceil y/B\rceil.}
+\]
+All selected weights can be one except the final weight, $(y-A_{c^\star-1})/x_{(c^\star)}$. The empty set handles $y=0$.
+
+\block{Argument}
+First, weights capped at one make total selected capacity necessary. Next, filling to one and trimming the last contribution proves sufficiency. Sorting is optimal because the largest $c$ values maximize capacity among all $c$-element sets. Finally, the paper treats infinite sequences and scale changes.
+
+\block{Takeaways}
+The actual values determine the minimum; the declared upper bound supplies a necessary count. If $y<\sum_i x_i$, a finite representation exists. If $y=\sum_i x_i<\infty$, every positive value is indispensable. For $x_i=B2^{-i}$ and $y=B$, the required support is infinite even though the lower bound equals one.
+
+For scaled values $x_i(B)=Bz_i$ and fixed $y$, the exact count decreases in steps as $B$ grows. Sorting a finite pool takes $O(N\log N)$ time. These results preserve one scalar output with adjustable weights.
+\vfill{\footnotesize\color{navy}\href{exact_sparsification.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

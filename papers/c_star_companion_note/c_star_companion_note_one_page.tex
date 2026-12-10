@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Understanding and Computing the Minimum Support $c^\star$\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+How do we derive and compute the fewest nonzero weights needed to reproduce a scalar target?
+
+\block{Contributions}
+This companion explains the capacity argument step by step, connects the general definition to a finite sorting algorithm, and works through an exact numerical example. Its purpose is to make the minimum-support calculation directly usable.
+
+\block{Main equations}
+Keep nonnegative values $0\le x_i\le B$ fixed and allow replacement weights in $[0,1]$. For a target $y\ge0$,
+\[
+ c^\star=\min_{S\text{ finite}}\left\{|S|:\sum_{i\in S}x_i\ge y\right\}.
+\]
+For $N$ candidates, sort them in decreasing order and set $A_c=\sum_{j=1}^c x_{(j)}$, $A_0=0$. If $y>0$ and $A_N\ge y$,
+\[
+ \boxed{c^\star=\min\{c:A_c\ge y\},\qquad
+ v_{(c^\star)}=\frac{y-A_{c^\star-1}}{x_{(c^\star)}}.}
+\]
+Earlier selected weights are one and later weights are zero. If $A_N<y$, the target is infeasible. If $y=0$, the minimum count is zero.
+
+\block{Argument}
+The note first presents the general, finite-pool, and scaled-value forms. It then proves that sufficient unweighted capacity permits exact reproduction by adjusting the last weight. The sorting algorithm follows because no smaller set can beat the corresponding largest-value prefix. A worked example verifies both the weights and optimality.
+
+\block{Worked example and takeaways}
+For $x=(0.4,0.9,0.2,0.8,0.8)$ and $y=2.4$, the largest values are $0.9,0.8,0.8$. Their prefix sums are $0.9,1.7,2.5$. Hence
+\[
+ c^\star=3,\qquad 1(0.9)+1(0.8)+0.875(0.8)=2.4.
+\]
+The best pair reaches only $1.7$, which proves that three terms are necessary. The algorithm takes $O(N\log N)$ time.
+
+For fixed normalized values $z_i$, scaling $x_i(B)=Bz_i$ makes the count a nonincreasing staircase. Equality $c^\star=\lceil y/B\rceil$ holds when enough values attain $B$. Infinite sequences require separate attention to whether a finite feasible set exists.
+\vfill{\footnotesize\color{navy}\href{c_star_companion_note.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

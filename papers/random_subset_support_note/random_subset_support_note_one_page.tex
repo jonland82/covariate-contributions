@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Minimum Support for Independent Random Candidates\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+As more independent random candidate values become available, how do feasibility and minimum support change?
+
+\block{Contributions}
+The paper records 50,000 fresh uniform lists and distinguishes the chance that a target is attainable from the number of terms needed among attainable lists. It explains an initial rise and subsequent fall in conditional mean support through feasibility selection and access to large candidates.
+
+\block{Main equations}
+Draw $X_1,\ldots,X_N$ independently from Uniform$[0,1]$, fix $y=2.4$, and allow weights in $[0,1]$. Write $A_c$ for the sum of the $c$ largest values. Then
+\[
+ F_N=\left\{\sum_{i=1}^N X_i\ge2.4\right\},\qquad
+ c^\star=\min\{c:A_c\ge2.4\}\quad\text{on }F_N.
+\]
+The population quantities corresponding to the reported estimates are
+\[
+ \boxed{q_N=\Pp(F_N),\qquad
+ m_N=\E[c^\star\mid F_N],\qquad c^\star\ge3.}
+\]
+All generated lists enter the feasibility rate. Only feasible lists enter the conditional mean and support distribution.
+
+\block{Argument}
+Start with the capacity criterion and largest-first algorithm. Generate 1,000 fresh lists for each $N=1,\ldots,50$, using seed 20261205. Record feasibility and support, compare empirical curves with exact probabilities, and explain why conditioning changes the composition of lists being averaged.
+
+\block{Takeaways}
+At $N=3$, only 33 of 1,000 lists succeed, and each needs three values. The observed mean peaks at $3.878$ at $N=7$; the exact population peak is at $N=6$, with mean about $3.880$. At $N=8$, 978 lists are feasible. At $N=20$, 95.2\% of feasible lists need three terms. At $N=50$, every sampled list needs three.
+
+The initial rise occurs because additional candidates admit newly feasible lists with smaller individual values. Adding a value to a particular feasible list can only maintain or reduce its support. The experiment compares fresh lists under different feasibility conditions. Observed 100\% success at a finite sample size leaves a population failure probability possible; these curves concern one target and one distribution.
+\vfill{\footnotesize\color{navy}\href{random_subset_support_note.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

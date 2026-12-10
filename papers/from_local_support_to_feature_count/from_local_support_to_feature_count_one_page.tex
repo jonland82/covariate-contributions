@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Local Attribution Support and Global Predictor Width\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+Which assumptions let small local explanations guide the choice of one feature set that accurately reconstructs a frozen predictor?
+
+\block{Contributions}
+The paper gives an equal-variance impossibility construction, an exact ranking theorem under independent additive contributions, and guarantees for perturbations and finitely many explanation rows. Fitted-model comparisons and controlled stress tests distinguish sampling error from failures of the population ranking.
+
+\block{Main equations}
+For positive SHAP values $a_j=\max(\phi_j,0)$, let $F=\{\sum_ja_j\ge y\}$.
+Let $c^\star$ count the fewest positive contributions reaching $y$. Define $m_N=\E[c^\star\mid F]$, $\delta(J)=\inf_g\E[(f-g(X_J))^2]$, and $V=\Var(f)>0$. Classical projection gives
+\[
+ k_\varepsilon=\min_J\{|J|:\Var(\E[f\mid X_J])\ge(1-\varepsilon)V\}.
+\]
+Suppose $f=b+\sum_js_jZ_j$, where $s_j>0$ and independent copies $Z_j$ share a centered distribution with finite positive variance and a density positive on $(0,\infty)$. For one fixed target $y>0$, let $p_j$ be largest-first local selection frequency conditional on $F$. Then
+\[
+ \boxed{p_i>p_j\iff s_i>s_j,\qquad
+ \frac{\delta(J_k)}V=\min_{|J|=k}\frac{\delta(J)}V
+ =\frac{\sum_{j\notin J_k}u_j}{\sum_ju_j},\quad
+ u_j=\E[(\phi_j^+)^2].}
+\]
+Here $J_k$ retains the $k$ largest frequencies, and $u_j$ uses all observations.
+
+\block{Argument}
+Begin with the global variance objective and show why positive explanations alone leave it undetermined. A swap of standardized draws then proves the frequency ranking under a common contribution shape. Perturbation bounds track changed selections and residual output energy. Concentration supplies rank recovery and a stopping certificate using known fourth-moment bounds.
+
+\block{Takeaways}
+Two predictors can have identical positive explanations and equal variance while needing one versus $\lceil(1-\varepsilon)N\rceil$ shared features. Under the ranking assumptions, let $\Delta_k>0$ be the gap between ranks $k$ and $k+1$ of the unconditional frequencies $q_j=\Pp(F)p_j$. This gives exact top-$k$ recovery with probability at least $1-\alpha$ when
+\[
+ n>2\log(2N/\alpha)/\Delta_k^2
+\]
+independent explanation rows are used; infeasible rows count toward $n$.
+
+In the eight-feature stress test, the unperturbed ranking recovered the optimal set in all 30 runs at 512 rows. A strong interaction failed in all runs even at 8,192 rows. The stopping certificate selected the optimal four features in all runs at 131,072 rows. Independence remains assumed, and robustness bounds can be loose.
+\vfill{\footnotesize\color{navy}\href{from_local_support_to_feature_count.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Why Local Minimum Support Can Be Much Smaller than Global Predictor Width\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+Why can each observation need a tiny attribution support while accurate prediction across observations requires many shared features?
+
+\block{Contributions}
+This working derivation distinguishes per-observation support, a shared pool that reaches the same local target, and a globally predictive subset. It proves exact omitted-energy error for independent linear models, a square-root versus linear separation at constant output variance, and coverage bounds from feature participation.
+
+\block{Main equations}
+Let $F$ be the event that positive attribution capacity reaches $y>0$.
+Let $c^\star$ count the fewest contributions reaching $y$. Define $m_N=\E[c^\star\mid F]$, and let $k_\varepsilon$ be the fewest retained coordinates allowing mean squared reconstruction error at most $\varepsilon V$, where $V=\Var(f)>0$. For any square-integrable frozen predictor,
+\[
+ \delta(J)=V-\Var(\E[f\mid X_J]),\qquad
+ k_\varepsilon=\min_J\{|J|:\delta(J)\le\varepsilon V\}.
+\]
+For $f=\sum_j\beta_jX_j$ with independent inputs,
+$\delta(J)=\sum_{j\notin J}\beta_j^2\Var(X_j)$.
+For $X_j$ independent Uniform$[-1,1]$ and
+$f_N=\sqrt{3/N}\sum_jX_j$, $V=1$ and
+\[
+ \boxed{m_N\sim y\sqrt{N/3},\quad
+ \ell_\eta\sim4y\sqrt{N/3},\quad
+ k_\varepsilon=\lceil(1-\varepsilon)N\rceil.}
+\]
+Here $\ell_\eta$ is the smallest fixed pool reaching $y$ on at least
+$1-\eta$ of feasible observations; $\eta\in(0,1)$ and $\varepsilon\in[0,1)$ are fixed.
+
+\block{Argument}
+First, use conditional expectation to identify the optimal global objective.
+Then compare local and global counts in explicit independent models.
+Next, quantify how selected feature identities recur and derive shared-capacity bounds.
+Finally, show how identical positive attributions can conceal different negative-output variation and global widths.
+
+\block{Takeaways}
+For a chosen local support $S$, write $p_j=\Pp(j\in S\mid F)$ and
+$D=(\sum_jp_j)^2/\sum_jp_j^2$. The index $D$ measures the breadth of participation. Under exchangeable selection, $D=N$ even when $m_N$ is small. A shared set $J$ fails the local capacity target with conditional probability at most $\sum_{j\notin J}p_j$.
+
+That bound addresses local target coverage. Global fidelity also depends on omitted output energy and interactions. This derivation motivates the stronger bridge assumptions developed in the later paper \emph{Local Attribution Support and Global Predictor Width}.
+\vfill{\footnotesize\color{navy}\href{local_global_support_gap.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

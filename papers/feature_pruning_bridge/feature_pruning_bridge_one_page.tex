@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Scalar Capacity and Feature Pruning\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+When does a nonnegative importance budget provide a guarantee for preserving a function after deleting inputs?
+
+\block{Contributions}
+For degree-$d$ Boolean functions under uniform independent inputs, the note expresses optimal reconstruction error as lost Fourier energy. It bounds this error by omitted influence and proves a factor-$d$ approximation guarantee for retaining the most influential inputs. It also derives a classification-error obstruction to deleting a relevant input.
+
+\block{Main equations}
+Let $f:\{-1,1\}^n\to\{-1,1\}$ have Fourier expansion
+$f=\sum_T\widehat f(T)\prod_{j\in T}X_j$, with degree at most $d\ge1$.
+For retained coordinates $J$, the optimal real-valued reconstruction is
+$h_J=\E[f\mid X_J]$. Define
+\[
+ \delta(J)=\inf_g\E[(f-g(X_J))^2]
+ =\sum_{T\not\subseteq J}\widehat f(T)^2,\qquad
+ I_j=\sum_{T\ni j}\widehat f(T)^2.
+\]
+With $M(J)=\sum_{j\notin J}I_j$, each lost interaction is counted between one and $d$ times, so
+\[
+ \boxed{\delta(J)\le M(J)\le d\,\delta(J),\qquad
+ \delta(J_{\rm top})\le d\min_{|J|=k}\delta(J).}
+\]
+Here $J_{\rm top}$ retains the $k$ largest true influences.
+
+\block{Argument}
+The scalar capacity criterion motivates an additive budget. Fourier expansion then reveals the extra requirement for functional preservation: an interaction survives only when every coordinate in it survives. Counting how often omitted influences charge each lost interaction proves the sandwich bound and ranking guarantee. Boolean classification yields a stronger deletion obstruction.
+
+\block{Takeaways}
+Influence ranking is an efficient relaxation of optimal subset selection. For the best Boolean classifier using $X_J$, its error $e(J)$ satisfies
+\[
+ \frac{\delta(J)}4\le e(J)\le\frac{\delta(J)}2.
+\]
+If any relevant input is omitted, $e(J)\ge2^{-d}$. Thus a tolerance strictly below $2^{-d}$ requires every relevant input. The note cites the sharp external bound of Barthe and coauthors, $R(f)\le3\cdot2^{d-1}-2$, on the number of relevant inputs.
+
+The guarantees use a uniform product distribution, true influences, and optimal reconstruction from retained inputs. Preserving a total influence budget alone does not preserve the function.
+\vfill{\footnotesize\color{navy}\href{feature_pruning_bridge.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}

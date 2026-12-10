@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{233E58}
+\definecolor{teal}{HTML}{008577}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\block}[1]{\par\addvspace{8pt}{\color{teal}\bfseries #1}\par\nopagebreak}
+\begin{document}
+{\color{navy}\LARGE\bfseries Minimum Support Under Growing Width\par}
+\vspace{5pt}{\small J. R. Landers\hfill One-page paper summary}\par
+\vspace{4pt}{\color{navy}\hrule}\vspace{3pt}
+
+\block{Key question}
+Why can average local explanation size rise and then fall as candidate count grows, and when does that pattern appear in fitted models?
+
+\block{Contributions}
+For independent uniform candidates, the paper separates a feasibility-selection ridge, an order-statistic descent, and an exponential tail controlled by target slack. It then studies positive SHAP contributions across model widths and relates the observed direction of support change to attribution-scale drift.
+
+\block{Main equations}
+Let $c^\star$ count the fewest terms reaching $y$ and $F_N$ denote feasibility. Normalize candidates to Uniform$[0,1]$, set $\theta=y/B$, and let
+$m_N=\E[c^\star\mid F_N]$, $r_0=\lfloor\theta\rfloor+1$.
+For fixed $\theta>0$ and slack $\Delta=r_0-\theta\in(0,1]$,
+\[
+ \boxed{m_N-r_0\sim
+ \frac{r_0^{\,r_0-1}}{(r_0-1)!}
+ \left(1-\frac{\Delta}{r_0}\right)^N.}
+\]
+The same expression approximates $\Pp(c^\star>r_0\mid F_N)$ asymptotically.
+For fitted-model contributions $\phi_j$, the paper uses the scale diagnostic
+\[
+ s(N)=\operatorname{mean}_{x,j}|\phi_j(x)|,\qquad
+ \theta_N\approx y/s(N).
+\]
+This effective target is a heuristic for the fitted-model experiment.
+
+\block{Argument}
+The support surface first rises near the feasibility front $N\approx2\theta$, where conditioning selects unusually large totals. Once feasibility is nearly certain, increasing top order statistics drives the fall. The leading term of the exact tail formula yields the exponential rate. The paper then asks whether model width changes the candidate distribution itself.
+
+\block{Takeaways}
+Larger fractional slack makes the final descent faster; targets just below an integer have very little slack. A fixed candidate distribution can therefore yield different convergence rates at nearby targets.
+
+The SHAP experiment uses three datasets, three models, three targets, and 12 random feature subsets per width. In all 27 dataset--model--target cases, the second-half support direction agreed with the scale-drift diagnostic. On independent synthetic data, increasing the boosting budget with width restored a hump that fixed-budget boosting lacked.
+
+These are descriptive associations. The models were explained on their fitting rows, so the experiment provides no held-out fidelity evaluation. Positive attribution capacity describes the explanation of a prediction; feature deletion requires its own reconstruction analysis.
+\vfill{\footnotesize\color{navy}\href{support_width_note.pdf}{Full manuscript}\hfill Scope and proofs are given in the manuscript.}
+\end{document}
