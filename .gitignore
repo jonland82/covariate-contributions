@@ -26,3 +26,6 @@ __pycache__/
 
 # Generated GitHub Pages output.
 _site/
+
+# Unorganized working material.
+/new_work_to_be_reorganized_in_folder_structure/

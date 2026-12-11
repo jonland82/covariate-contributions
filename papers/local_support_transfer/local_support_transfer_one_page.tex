@@ -22,8 +22,7 @@ Fix $f(x)=\phi_0+\sum_j\phi_j(x)$. At each library example $x_i$, store
 minimum-support $w^{(i)}\in[0,1]^N$ reproducing $f(x_i)-\phi_0$ exactly.
 Retrieve the Euclidean nearest example $I(x)$ and evaluate
 $\widehat f(x)=\phi_0+\sum_jw_j^{(I(x))}\phi_j(x)$.
-The row-dependent signed targets differ from the fixed positive target in
-$m_N(y)$. Sorting same-sign contributions and fractionally weighting the
+Sorting same-sign contributions and fractionally weighting the
 last selected term gives the minimum count.
 
 \block{Exact identity}
@@ -36,6 +35,10 @@ For $\phi_j(x)=\beta_j(x_j-\mu_j)$, put
 $v_i=(\mathbf1-w^{(i)})\odot\beta$. Then error is $-v_i^T(x-x_i)$
 and $\|v_i\|_2\le\|\beta\|_2$. On a linear input support with nonempty
 relative interior, exact transfer everywhere is equivalent to $U^Tv_i=0$.
+For orthonormal $U$, one fixed rule has worst-case score error
+$R\|U^Tv_i\|_2$ on the radius-$R$ subspace ball about $\mu$. A zero
+residual certifies exact $O(|S_i|)$ evaluation without retrieval, given direct
+access to selected coordinates. On a line, one nonbaseline donor suffices.
 
 \block{Theorem: low-dimensional neighborhoods permit transfer}
 Let $X=\mu+UZ+\xi$, with orthonormal $U\in\mathbb R^{N\times d}$,
@@ -47,7 +50,6 @@ predictor, and exact bounded-weight rules,
  \boxed{\E[(\widehat f-f)^2]\le
  \|\beta\|_2^2\left[\frac{\Gamma(1+2/d)}{(cn)^{2/d}}+4\sigma^2\right].}
 \]
-The proof combines omitted sensitivity with nearest-neighbor coverage.
 
 \block{Theorem: an independent dense signal obstructs minimum-support transfer}
 Let library and query be independent $N(0,I_N)$ draws and fix
@@ -58,8 +60,7 @@ If $\log n_N=o(N)$, minimum-support bounded-weight rules satisfy
  \boxed{\liminf_{N\to\infty}\E[(\widehat f-f)^2]\ge1.}
 \]
 Thus they cannot asymptotically outperform the constant-zero predictor.
-The proof uses rotational symmetry and vanishing retained fractions; the
-paper also gives a finite-dimensional bound.
+Rotational symmetry and vanishing retained fractions give the bound.
 
 \block{Experiments: 81 fitted configurations and 224 population controls}
 Three datasets, three reference families, three widths, and three stratified
@@ -75,11 +76,10 @@ Independent ($N=60$) & 3.44--5.95 & 0.826--0.850
 \end{center}
 Ranges span reference types, not uncertainty intervals. Transfer improves
 reconstruction over neighbor-logit copying in all nine full-width averages,
-but does not consistently improve label accuracy. Digits accuracy is 93--98\%.
-Diagnostics find more concentrated variation and stable supports on breast
-cancer. Independent Gaussian population controls with $n=1{,}024$ have MSE
+but does not consistently improve label accuracy. Independent Gaussian
+population controls with $n=1{,}024$ have MSE
 0.683 at $N=32$ and 0.975 at $N=512$; exact-subspace controls improve as the
-library grows. Code, tables, figures, and prediction artifacts are available.
+library grows.
 
 \block{Scope}
 Retrieving local explanations has prior precedents. The specific Gaussian

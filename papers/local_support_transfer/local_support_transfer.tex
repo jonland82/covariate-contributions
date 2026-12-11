@@ -33,7 +33,10 @@ configurations, full-width transfer errors averaged over seeds are
 0.039--0.051 on breast cancer, 0.069--0.192 on digits, and 0.826--0.850 on
 independent features, in units of reference-logit variance. Neighborhood and
 support diagnostics distinguish these cases; 224 known-predictor population
-controls examine settings matching the theory. Retrieval of local explanations
+controls examine settings matching the theory. Retrieval
+can be avoided when one linear rule is certified on a known input subspace;
+its evaluation then uses only its selected coordinates.
+Retrieval of local explanations
 has prior precedents. The specific contribution investigated here is the
 minimum-support construction and its transfer-risk analysis, especially the
 Gaussian obstruction. Tree experiments use full query explanations and
@@ -57,6 +60,13 @@ two population regimes. The first gives an elementary coverage-based
 sufficient condition. The second shows that pointwise minimum support can be
 too weak a constraint for nearest-example prediction even when every stored
 representation is exact and the original predictor is linear.
+
+Exact subspace structure also gives a conditional computational advantage.
+A rule whose omitted coefficient vector is orthogonal to every input direction
+can be certified once and deployed without retrieval. On a line through the
+baseline, interpolation at one nonbaseline example supplies this certificate.
+The resulting prediction cost depends on the selected support rather than
+the full width, provided that selected input coordinates are directly accessible.
 
 Experiments reuse the three datasets and 81 configurations of the local
 attribution support study~\cite{supportstudy}, with reference settings and splits held fixed.
@@ -149,6 +159,8 @@ below, the selected sum can then be evaluated in $O(|S_i|)$ work. TreeSHAP
 contributions can depend on all coordinates and require the full tree model;
 the tree experiment is a fidelity diagnostic and is not a sparse raw-input
 inference algorithm. Local support counts exclude routing and attribution cost.
+Section~\ref{sec:computation} gives a separate fixed-rule deployment condition
+under which routing and full query attribution are unnecessary.
 
 \section{The exact transfer error}
 
@@ -249,6 +261,92 @@ a four-dimensional support assumption. A small normal variance does not imply
 the bounded-noise condition without further tail control. The constant $c$
 and the coefficient sensitivity matter as well as the exponent $d$.
 \end{remark}
+
+\section{A computational consequence: certifying one fixed rule}\label{sec:computation}
+Proposition~\ref{prop:subspace} allows a different deployment procedure when
+the input subspace is known. Instead of retrieving a donor for each query,
+check a stored rule once and use that same rule throughout the certified
+domain. This consequence uses the linear coordinate decomposition above;
+it does not apply directly to the query-dependent TreeSHAP computation.
+
+\begin{corollary}[Fixed-rule certificate and evaluation cost]\label{cor:computation}
+Let $U\in\R^{N\times d}$ have orthonormal columns, fix a stored rule $g_i$,
+and put
+\[
+ S_i=\{j:w_j^{(i)}\ne0\},\qquad k_i=|S_i|,\qquad
+ \delta_i=\|U^Tv_i\|_2.
+\]
+For every $R\ge0$,
+\[
+ \boxed{\sup_{\substack{x\in\mu+\operatorname{range}(U)\\
+                         \|x-\mu\|_2\le R}}
+ |g_i(x)-f(x)|=R\delta_i.}
+\]
+In particular, if $\delta_i=0$, the single rule is exact on the entire
+affine subspace. With direct access to selected coordinates, its evaluation
+requires $O(k_i)$ work and reads at most $k_i$ input coordinates, compared
+with $O(N)$ work for direct evaluation of the dense linear predictor.
+No nearest-example retrieval is required.
+\end{corollary}
+\begin{proof}
+Both rules equal $\phi_0$ at $\mu$. For $x=\mu+Uz$,
+\[
+ g_i(x)-f(x)=-v_i^T(x-\mu)=-(U^Tv_i)^Tz.
+\]
+Orthonormality gives $\|x-\mu\|_2=\|z\|_2$. Cauchy--Schwarz bounds
+the error by $R\delta_i$. If $\delta_i>0$, take
+$z=R U^Tv_i/\delta_i$ to attain the bound; if $\delta_i=0$, the error
+vanishes. Finally,
+\[
+ g_i(x)=\phi_0+\sum_{j\in S_i}w_j^{(i)}\beta_j(x_j-\mu_j)
+\]
+uses only the stored selected coefficients and baseline coordinates.
+\end{proof}
+
+\paragraph{Offline construction and certification.}
+Given $U$ and $\beta$, computing $U^Tv_i$ for one candidate costs $O(Nd)$
+work by dense matrix multiplication. The selected rule needs $O(k_i)$
+deployment storage in addition to its intercept; neither the library nor
+$U$ is needed for subsequent score evaluation. Finding or estimating the
+subspace and constructing candidate rules are offline costs, separate from
+this certificate. For $\delta_i>0$, the bound gives a uniform score tolerance
+on a specified radius-$R$ domain. Its equality statement concerns the full
+subspace ball, which may be larger than the population support. A numerically
+small residual gives an approximate certificate; it does not establish exact
+vanishing or verify the assumed input geometry.
+
+\paragraph{Why one example suffices on a line.}
+Write $x=\mu+tu$ with $u\ne0$. The full and sparse scores have slopes
+$\beta^Tu$ and $(w^{(i)}\mathbin\odot\beta)^Tu$, respectively.
+Interpolation at $x_i=\mu+t_i u$, $t_i\ne0$, gives
+\[
+ t_i v_i^Tu=0\quad\Longrightarrow\quad v_i^Tu=0.
+\]
+Both scores already agree at $\mu$, so this second agreement fixes their
+common slope. Constructing one minimum-support rule at such an example
+therefore suffices for exact prediction everywhere on the line. Moreover,
+any bounded-weight rule exact on the line must interpolate $x_i$, so the
+pointwise minimum support is also the minimum support for exact fixed-rule
+prediction on that line. In higher dimensions, interpolation at one example
+supplies only one equation; the full $d$-direction certificate must still
+be checked.
+
+For example, take $\mu=0$, $x=(t,2t,3t)$, and
+$\beta=(1,1,-1/2)^T$. At $t_i=1$ the target is $3/2$, and the
+minimum-support construction selects $w_2^{(i)}=3/4$, with all other
+weights zero. Thus $g_i(x)=(3/4)x_2=(3/2)t=f(x)$ for every $t$.
+Only one coordinate is read instead of three.
+
+\paragraph{When a saving is available.}
+The reduction is from $N$ evaluated terms to $k_i$; it is substantial only
+when $k_i\ll N$. Low dimension alone does not guarantee this. If every
+$\beta_j u_j>0$ on a line, the constraints $0\le w_j^{(i)}\le1$ force
+every weight to equal one to preserve the slope. Mixed-sign contributions
+can permit cancellation that persists throughout the support, as in the
+example. The comparison is with direct dense score evaluation and assumes
+that input acquisition and preprocessing do not require all $N$ coordinates.
+The fitted benchmarks use retrieval and do not measure the speed or accuracy
+of this fixed-rule procedure.
 
 \section{An obstruction for independent Gaussian inputs}
 In this section $X,X_1,\ldots,X_n$ are independent $N(0,I_N)$ vectors,
@@ -625,6 +723,10 @@ the chosen rule. Minimum support is therefore a useful representation
 objective but not a neighborhood-validity certificate. A next method could
 select the smallest rule accurate over a neighborhood and validate a transfer
 radius; that method is not implemented or claimed here.
+For a known linear input subspace, Corollary~\ref{cor:computation} instead
+gives an offline certificate for deploying one fixed rule, with a uniform
+error bound and $O(k_i)$ score evaluation. This conditional saving does not
+establish that a small certified rule exists on an arbitrary support.
 
 The experiments use only two simple input-space distances, three datasets,
 and overlapping benchmark splits. They do not establish robustness to
